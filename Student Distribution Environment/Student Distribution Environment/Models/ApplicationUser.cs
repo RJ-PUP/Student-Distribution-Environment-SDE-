@@ -6,7 +6,7 @@
         private string _email;
         private string _firstName;
         private string _lastName;
-        private string? _middleName;
+        private string? _middleName;//nullable since optional
         private string _fullName;
         private DateTime createdAt;
 

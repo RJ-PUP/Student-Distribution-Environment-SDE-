@@ -26,11 +26,13 @@ namespace Student_Distribution_Environment.Controllers
                 );
             Console.WriteLine(Class1.GetClassName());
             Class1.SetClassName("Adet ngani");
-            Console.WriteLine(Class1.GetClassName() + "\n" + Class1.GetClassDescription() + "\n" + Class1.GetHashCode()
+            Console.WriteLine(Class1.GetClassName() + "\n" + Class1.GetClassDescription()
                 + "\n" + Class1.GetClassID() + "\n" + Class1.GetJoinCode());
             Class1.SetJoinCode();
             Console.WriteLine(Class1.GetJoinCode());
             return View();
+
+
         }
 
         public IActionResult Privacy()

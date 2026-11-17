@@ -6,7 +6,7 @@ namespace Student_Distribution_Environment.Models
     {
         private int _classID;
         private string _className;
-        private string? _classDescription;
+        private string? _classDescription;//nullable since optional
         private string _joinCode;
         private DateTime _createdAt;
         private const string codeCharacters = "AaBabCcDdEeFfGgHhiJjKkLMmNnoPpQqRrSsTtUuVvWwXxYyZz123456789_!*&%#@";
