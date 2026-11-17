@@ -16,8 +16,8 @@ namespace Student_Distribution_Environment.Controllers
             "Javier");
 
             Console.WriteLine(Test.GetFullName());
-            Test.SetFirstName("Princes");
-            Test.SetMiddleName("Roldan");
+            Test.SetFirstName("Erbin");
+            Test.SetMiddleName("Lanternshop");
             Console.WriteLine(Test.GetFullName() + "\n" + Test.GetEmail() + "\n" + Test.GetStudentID());
 
             Classroom Class1 = new Classroom(
