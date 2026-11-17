@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Student_Distribution_Environment.DataBase;
+using Microsoft.AspNetCore.Identity;
+
 namespace Student_Distribution_Environment
 {
     public class Program
@@ -8,6 +12,15 @@ namespace Student_Distribution_Environment
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+                throw new InvalidOperationException("The DefaultConnection connection string is missing.");
+
+            builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
+
+            builder.Services.AddDefaultIdentity<IdentityUser>().AddEntityFrameworkStores<ApplicationDbContext>();
+
+            builder.Services.AddRazorPages();
 
             var app = builder.Build();
 
@@ -22,6 +35,7 @@ namespace Student_Distribution_Environment
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
@@ -29,6 +43,8 @@ namespace Student_Distribution_Environment
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
                 .WithStaticAssets();
+
+            app.MapRazorPages();
 
             app.Run();
         }
