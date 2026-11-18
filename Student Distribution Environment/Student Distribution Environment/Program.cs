@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Student_Distribution_Environment.DataBase;
+using Student_Distribution_Environment.Data;
 using Microsoft.AspNetCore.Identity;
 
 namespace Student_Distribution_Environment
