@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace Student_Distribution_Environment.DataBase
+namespace Student_Distribution_Environment.Data
 {
     public class ApplicationDbContext : IdentityDbContext
     {
