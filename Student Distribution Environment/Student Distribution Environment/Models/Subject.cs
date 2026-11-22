@@ -12,7 +12,8 @@
         public Subject(int classID,
                        string subjectName,
                        string subjectCode,
-                       string? subjectDescription = null) {
+                       string? subjectDescription = null)
+        {
             _subjectID = 0;// later on dapat yung database mag handle nito,
                                // unique and incremental class id yung magegenerate niya every new class
             _classID = classID;
@@ -22,21 +23,26 @@
             _createdAt = DateTime.UtcNow;
         }
 
-        public string GetSubjectName() {
+        public string GetSubjectName() 
+        {
             return _subjectName;
         }
-        public void SetSubjectName(string subjectName) {
+        public void SetSubjectName(string subjectName)
+        {
             _subjectName = subjectName;
         }
 
-        public string GetSubjectCode() {
+        public string GetSubjectCode()
+        {
             return _subjectCode;
         }
-        public void SetSubjectCode(string subjectCode) {
+        public void SetSubjectCode(string subjectCode)
+        {
             _subjectCode = subjectCode;
         }
 
-        public string GetSubjectDescription() {
+        public string GetSubjectDescription()
+        {
             return _subjectDescription;
         }
         public void SetSubjectDescription(string? subjectDescription)

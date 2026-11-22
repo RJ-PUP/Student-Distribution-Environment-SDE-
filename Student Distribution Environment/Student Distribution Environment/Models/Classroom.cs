@@ -36,11 +36,11 @@ namespace Student_Distribution_Environment.Models
         {
             _className = className;
         }
-        public string GetClassDescription()
+        public string? GetClassDescription()
         {
             return _classDescription;
         }
-        public void SetClassDescriptiopn(string? classDescription)
+        public void SetClassDescription(string? classDescription)
         {
             _classDescription = classDescription;
         }
@@ -48,7 +48,7 @@ namespace Student_Distribution_Environment.Models
         {
             return _joinCode;
         }
-        public void SetJoinCode()
+        public void RegenerateJoinCode()
         {
             _joinCode = RandomNumberGenerator.GetString(codeCharacters, 7);
             // database pending feature din i2 kasi later on, kapag nag generate yung program ng code
