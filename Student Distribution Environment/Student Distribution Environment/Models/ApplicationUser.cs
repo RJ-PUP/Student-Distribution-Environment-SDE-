@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Student_Distribution_Environment.Models
 {
-    public class ApplicationUser
+    public class ApplicationUser : IdentityUser
     {
         private string _studentID;
         private string _email;
@@ -15,9 +15,9 @@ namespace Student_Distribution_Environment.Models
 
         public ApplicationUser(string studentID,
                                string email,
-                               string? course = null,
                                string firstName,
                                string lastName,
+                               string? course = null,
                                string? middleName = null)
         {
             _studentID = studentID;
@@ -56,7 +56,7 @@ namespace Student_Distribution_Environment.Models
         {
             _studentID = course;
         }
-        public string GetCourse()
+        public string? GetCourse()
         {
             return _course;
         }
