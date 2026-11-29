@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography; // para sa randomnumbergenerator
+﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography; // para sa randomnumbergenerator
 
 namespace Student_Distribution_Environment.Models
 {
@@ -24,10 +25,13 @@ namespace Student_Distribution_Environment.Models
             // tas mag reregenerate yung program ng keys. di kasi pwedeng incremental/predictable for security
             _createdAt = DateTime.UtcNow;
         }
-        public int ClassID { get { return _classID; } }
+        [Key]
+        public int ClassID { get { return _classID; } private set { _classID = value; } }
         public string ClassName { get { return _className; } set { _className = value; } }
         public string? ClassDescription { get { return _classDescription; } set { _classDescription = value; } }
-        public string JoinCode { get { return _joinCode; } }
+        public string JoinCode { get { return _joinCode; } private set { _joinCode = value; } }
+
+        public DateTime CreatedAt { get { return _createdAt;  } private set { _createdAt = value;  } }
         public void RegenerateJoinCode()
         {
            _joinCode = RandomNumberGenerator.GetString(codeCharacters, 7);

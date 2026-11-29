@@ -6,7 +6,6 @@ namespace Student_Distribution_Environment.Models
     public class ApplicationUser : IdentityUser
     {
         private string _studentID;
-        private string _email;
         private string? _course;
         private string _firstName;
         private string _lastName;
@@ -21,7 +20,7 @@ namespace Student_Distribution_Environment.Models
                                string? middleName = null)
         {
             _studentID = studentID;
-            _email = email;
+            Email = email;
             _course = course;
             _firstName = firstName;
             _lastName = lastName;
@@ -36,10 +35,9 @@ namespace Student_Distribution_Environment.Models
         }
      
         public string StudentID { get { return _studentID; } set { _studentID = value; } }
-        public string Email { get { return _email; } set { _email = value; } }
         public string? Course { get { return _course; } set { _course = value; } }
         public string FirstName { get { return _firstName; } set { _firstName = value; SetFullName(); } }
-        public string MiddleName { set { _middleName = value;  SetFullName(); } }
+        public string? MiddleName { get { return _middleName; } set { _middleName = value;  SetFullName(); } }
         public string LastName { get { return _lastName; } set { _lastName = value;  SetFullName(); } }
         public string FullName { get { return _fullName; } }
 
