@@ -34,62 +34,15 @@ namespace Student_Distribution_Environment.Models
                 _fullName = firstName + " " + middleName + " " + lastName;
             }
         }
-        public void SetStudentID(string studentID)
-        {
-            _studentID = studentID;
-        }
-        public string GetStudentID()
-        {
-            return _studentID;
-        }
+     
+        public string StudentID { get { return _studentID; } set { _studentID = value; } }
+        public string Email { get { return _email; } set { _email = value; } }
+        public string? Course { get { return _course; } set { _course = value; } }
+        public string FirstName { get { return _firstName; } set { _firstName = value; SetFullName(); } }
+        public string MiddleName { set { _middleName = value;  SetFullName(); } }
+        public string LastName { get { return _lastName; } set { _lastName = value;  SetFullName(); } }
+        public string FullName { get { return _fullName; } }
 
-        public void SetEmail(string email)
-        {
-            _email = email;
-        }
-        public string GetEmail()
-        {
-            return _email;
-        }
-
-        public void SetCourse(string course)
-        {
-            _studentID = course;
-        }
-        public string? GetCourse()
-        {
-            return _course;
-        }
-        public string GetFirstName()
-        {
-            return _firstName;
-        }
-        public void SetFirstName(string firstName)
-        {
-            _firstName = firstName;
-            this.SetFullName();
-        }
-
-        public void SetMiddleName(string? middleName)
-        {
-            _middleName = middleName;
-            this.SetFullName();
-        }
-
-        public string GetLastName()
-        {
-            return _lastName;
-        }
-        public void SetLastName(string lastName)
-        {
-            _lastName = lastName;
-            this.SetFullName();
-        }
-
-        public string GetFullName()
-        {
-            return _fullName;
-        }
         private void SetFullName()
         {
             if (string.IsNullOrWhiteSpace(_middleName))
@@ -101,5 +54,7 @@ namespace Student_Distribution_Environment.Models
                 _fullName = _firstName + " " + _middleName + " " + _lastName;
             }
         }
+
+           
     }
 }

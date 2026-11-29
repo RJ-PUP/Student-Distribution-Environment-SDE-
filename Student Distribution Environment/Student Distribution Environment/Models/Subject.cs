@@ -23,32 +23,8 @@
             _createdAt = DateTime.UtcNow;
         }
 
-        public string GetSubjectName() 
-        {
-            return _subjectName;
-        }
-        public void SetSubjectName(string subjectName)
-        {
-            _subjectName = subjectName;
-        }
-
-        public string GetSubjectCode()
-        {
-            return _subjectCode;
-        }
-        public void SetSubjectCode(string subjectCode)
-        {
-            _subjectCode = subjectCode;
-        }
-
-        public string GetSubjectDescription()
-        {
-            return _subjectDescription;
-        }
-        public void SetSubjectDescription(string? subjectDescription)
-        {
-            _subjectDescription = subjectDescription;
-        }
-
+        public string SubjectName { get { return _subjectName; } set { _subjectName = value; } }
+        public string SubjectCode { get { return _subjectCode; } set { _subjectCode = value; } }
+        public string? SubjectDescription { get { return _subjectDescription; } set { _subjectDescription = value; } }
     }
 }

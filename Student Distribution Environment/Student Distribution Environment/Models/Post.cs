@@ -20,27 +20,9 @@
             _createdAt = DateTime.UtcNow;
         }
         
-        public string GetPostTitle()
-        {
-            return _postTitle;
-        }
-        public void SetPostTitle(string postTitle)
-        {
-            _postTitle = postTitle;
-        }
-
-        public string? GetPostDescription()
-        {
-            return _postDescription;
-        }
-        public void SetPostDescription (string postDescription)
-        {
-            _postDescription = postDescription;
-        }
-        public DateTime GetCreatedAt()
-        {
-            return _createdAt;
-        }
+        public string PostTitle { get { return _postTitle; } set { _postTitle = value; } }
+        public string? PostDescripttion { get { return _postDescription; } set { _postDescription = value; }  }
+        public DateTime CreatedAt { get { return _createdAt; } }
     }
 
     public class Announcement : Post
@@ -65,10 +47,7 @@
             _dueAt = dueAt;
         }
 
-        public DateTime GetDueAt()
-        {
-            return _dueAt;
-        }
+        public DateTime DueAt { get { return _dueAt; }  set { _dueAt = value; } }
     }
 
     public class Event : Post
@@ -90,23 +69,8 @@
             _endsAt = endsAt;
             _location = location;
         }
-
-        public DateTime GetStartsAt()
-        {
-            return _startsAt;
-        }
-        public void SetStartsAt(DateTime startsAt)
-        {
-            _startsAt = startsAt;
-        }
-        public DateTime? GetEndsAt()
-        {
-            return _endsAt;
-        }
-        public void SetEndAt(DateTime? endsAt)
-        {
-            _endsAt = endsAt;
-        }
+        public DateTime StartsAt { get { return _startsAt; } set { _startsAt = value; }  }
+        public DateTime? EndsAt {  get { return _endsAt; } set  {  _endsAt = value; }  }
     }
 
 }

@@ -31,5 +31,9 @@
                 _archiveTime = null;
             }
         }
+        public bool IsArchived {  get { return _isArchived; } set { _isArchived = value;
+                if (value == true) { _archiveTime = DateTime.UtcNow; }
+                else { _archiveTime = null; }}
+        }
     }
 }

@@ -14,14 +14,6 @@
             _userRole = userRole;
             _joinedAt = DateTime.UtcNow;
         }
-
-        public string GetUserRole()
-        {
-            return _userRole;
-        }
-        public void SetUserRole(string userRole)
-        {
-            _userRole = userRole;
-        }
+        public string UserRole { get { return _userRole; }  set { _userRole = value; } }
     }
 }

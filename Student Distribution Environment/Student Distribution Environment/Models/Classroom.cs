@@ -24,37 +24,16 @@ namespace Student_Distribution_Environment.Models
             // tas mag reregenerate yung program ng keys. di kasi pwedeng incremental/predictable for security
             _createdAt = DateTime.UtcNow;
         }
-        public int GetClassID()
-        {
-            return _classID;
-        }
-        public string? GetClassName()
-        {
-            return _className;
-        }
-        public void SetClassName(string className)
-        {
-            _className = className;
-        }
-        public string? GetClassDescription()
-        {
-            return _classDescription;
-        }
-        public void SetClassDescription(string? classDescription)
-        {
-            _classDescription = classDescription;
-        }
-        public string GetJoinCode()
-        {
-            return _joinCode;
-        }
+        public int ClassID { get { return _classID; } }
+        public string ClassName { get { return _className; } set { _className = value; } }
+        public string? ClassDescription { get { return _classDescription; } set { _classDescription = value; } }
+        public string JoinCode { get { return _joinCode; } }
         public void RegenerateJoinCode()
         {
-            _joinCode = RandomNumberGenerator.GetString(codeCharacters, 7);
-            // database pending feature din i2 kasi later on, kapag nag generate yung program ng code
-            // ichecheck ng database yun against sa existing record if unique, kapag hindi, irereject
-            // tas mag reregenerate yung program ng keys. di kasi pwedeng incremental/predictable for security
+           _joinCode = RandomNumberGenerator.GetString(codeCharacters, 7);
+           // database pending feature din i2 kasi later on, kapag nag generate yung program ng code
+           // ichecheck ng database yun against sa existing record if unique, kapag hindi, irereject
+           // tas mag reregenerate yung program ng keys. di kasi pwedeng incremental/predictable for security
         }
-       
     }
 }
