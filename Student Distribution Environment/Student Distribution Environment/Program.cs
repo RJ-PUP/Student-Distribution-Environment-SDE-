@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Student_Distribution_Environment.DataBase;
+using Student_Distribution_Environment.Data;
 using Microsoft.AspNetCore.Identity;
+using Student_Distribution_Environment.Models;
 
 namespace Student_Distribution_Environment
 {
@@ -18,7 +19,7 @@ namespace Student_Distribution_Environment
 
             builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
 
-            builder.Services.AddDefaultIdentity<IdentityUser>().AddEntityFrameworkStores<ApplicationDbContext>();
+            builder.Services.AddDefaultIdentity<ApplicationUser>().AddEntityFrameworkStores<ApplicationDbContext>();
 
             builder.Services.AddRazorPages();
 
