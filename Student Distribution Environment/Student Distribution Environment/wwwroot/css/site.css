@@ -29,3 +29,612 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* Login page */
+.standalone-page {
+  min-height: 100vh;
+  margin: 0;
+  margin-bottom: 0;
+  background: rgba(36, 75, 122, 0.55);
+  color: #111;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.standalone-page > .container-fluid {
+  min-height: 100vh;
+}
+
+.standalone-page main {
+  min-height: 100vh;
+}
+
+.login-page {
+  box-sizing: border-box;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 24px;
+}
+
+.login-card {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(460px, 600px);
+  gap: 64px;
+  width: min(1300px, 100%);
+  min-height: min(900px, calc(100vh - 64px));
+  padding: 25px 36px 25px 40px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #d1d1d6;
+}
+
+.login-form-panel {
+  min-width: 0;
+}
+
+.login-form-content {
+  width: min(100%, 492px);
+  margin: 0;
+  padding-top: clamp(54px, 16.2vh, 166px);
+}
+
+.login-heading h1,
+.login-heading p,
+.welcome-copy h2,
+.welcome-copy p,
+.signup-prompt {
+  margin: 0;
+}
+
+.login-heading h1 {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1.3px;
+}
+
+.login-heading p {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 200;
+  line-height: 1.4;
+}
+
+.login-form {
+  margin-top: 73px;
+}
+
+.login-field {
+  position: relative;
+}
+
+.login-field::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: url("/images/login/underline.svg") left bottom / 100% 1px no-repeat;
+  content: "";
+  pointer-events: none;
+}
+
+.login-field label {
+  display: block;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.login-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 18px;
+  padding: 2px 4px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.login-field input:focus-visible {
+  box-shadow: 0 2px 0 rgba(36, 75, 122, 0.22);
+}
+
+.login-field + .login-field {
+  margin-top: 72px;
+}
+
+.login-field + .login-field input {
+  height: 23px;
+}
+
+.login-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 36px;
+  font-size: 20px;
+}
+
+.remember-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 200;
+  cursor: pointer;
+}
+
+.remember-option input {
+  appearance: none;
+  box-sizing: border-box;
+  width: 21px;
+  height: 19px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: url("/images/login/remember-marker.svg") center / 21px 19px no-repeat;
+  cursor: pointer;
+}
+
+.remember-option input:checked {
+  background: #244b7a;
+  box-shadow: inset 0 0 0 5px #d1d1d6;
+}
+
+.login-link {
+  color: #244b7a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-link:hover,
+.login-link:focus-visible {
+  text-decoration: underline;
+}
+
+.forgot-link {
+  white-space: nowrap;
+}
+
+.login-submit {
+  display: block;
+  width: 261px;
+  max-width: 100%;
+  height: 63px;
+  margin-top: 49px;
+  border: 0;
+  border-radius: 20px;
+  background: #244b7a;
+  color: #fff;
+  font: inherit;
+  font-size: 30px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-submit:hover {
+  background: #1d3f68;
+}
+
+.login-submit:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.login-status {
+  min-height: 1.25em;
+  margin: 9px 0 0;
+  color: #244b7a;
+  font-size: 14px;
+}
+
+.signup-prompt {
+  margin-top: 54px;
+  font-size: 20px;
+  font-weight: 200;
+}
+
+.welcome-panel {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 850px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #244b7a;
+  color: #f2f2f7;
+}
+
+.student-illustration {
+  position: absolute;
+  inset: 0;
+}
+
+.student-illustration img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+}
+
+.welcome-copy h2 {
+  position: absolute;
+  top: 70.2%;
+  left: 12px;
+  color: #f9f2f2;
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -1.7px;
+  white-space: nowrap;
+}
+
+.welcome-copy h2 span {
+  color: #fff;
+  font-size: 36px;
+  font-weight: 300;
+  letter-spacing: -0.7px;
+}
+
+.welcome-copy p {
+  position: absolute;
+  top: 81.5%;
+  left: 24px;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+@media (max-width: 1100px) {
+  .login-card {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 0.95fr);
+    gap: 36px;
+    padding-inline: 28px;
+  }
+
+  .welcome-panel {
+    min-height: 720px;
+  }
+
+  .welcome-copy h2 {
+    font-size: clamp(38px, 4.6vw, 54px);
+  }
+
+  .welcome-copy h2 span {
+    font-size: clamp(25px, 2.8vw, 32px);
+  }
+
+  .welcome-copy p {
+    font-size: clamp(22px, 2.7vw, 30px);
+  }
+}
+
+@media (max-width: 800px) {
+  .login-page {
+    padding: 20px 14px;
+  }
+
+  .login-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    min-height: 0;
+    padding: 26px;
+  }
+
+  .login-form-content {
+    padding-top: 20px;
+  }
+
+  .login-form {
+    margin-top: 38px;
+  }
+
+  .login-field + .login-field {
+    margin-top: 35px;
+  }
+
+  .login-options {
+    margin-top: 28px;
+  }
+
+  .login-submit {
+    margin-top: 42px;
+  }
+
+  .signup-prompt {
+    margin-top: 12px;
+  }
+
+  .welcome-panel {
+    min-height: 430px;
+  }
+
+  .welcome-copy h2 {
+    top: auto;
+    bottom: 75px;
+    font-size: clamp(34px, 8vw, 52px);
+  }
+
+  .welcome-copy h2 span {
+    font-size: clamp(22px, 4.8vw, 32px);
+  }
+
+  .welcome-copy p {
+    top: auto;
+    bottom: 22px;
+    left: 20px;
+    font-size: clamp(19px, 4vw, 28px);
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    gap: 20px;
+    padding: 20px 16px;
+  }
+
+  .login-heading h1 {
+    font-size: 40px;
+  }
+
+  .login-options {
+    flex-wrap: wrap;
+    font-size: 16px;
+  }
+
+  .login-submit {
+    width: 100%;
+  }
+
+  .signup-prompt {
+    font-size: 16px;
+  }
+
+  .welcome-panel {
+    min-height: 350px;
+  }
+
+  .welcome-copy h2 {
+    bottom: 72px;
+    font-size: 32px;
+  }
+
+  .welcome-copy h2 span {
+    display: block;
+    margin-top: 4px;
+    font-size: 23px;
+  }
+}
+
+/* Login page layout tuned to the supplied design */
+.standalone-page {
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: hidden;
+  background: #8499a0;
+}
+
+.standalone-page > .container-fluid,
+.standalone-page main {
+  min-height: 100vh;
+}
+
+.login-page {
+  min-height: 100vh;
+  padding: clamp(14px, 6vh, 32px) clamp(12px, 4.8vw, 32px);
+}
+
+.login-card {
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+  gap: clamp(18px, 4.8vw, 32px);
+  width: min(1180px, 100%);
+  min-height: min(740px, calc(100vh - 12vh));
+  padding: clamp(8px, 2.5vh, 18px) clamp(10px, 2.6vw, 20px) clamp(8px, 2.5vh, 18px) clamp(24px, 7.8vw, 64px);
+  border-radius: 4px;
+  background: #d1d1d6;
+}
+
+.login-form-panel {
+  display: flex;
+  align-items: center;
+}
+
+.login-form-content {
+  width: 100%;
+  max-width: 492px;
+  padding-top: 0;
+}
+
+.login-heading h1 {
+  font-size: clamp(20px, 3vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -0.5px;
+}
+
+.login-heading p {
+  margin-top: 4px;
+  font-size: clamp(9px, 1.2vw, 13px);
+  line-height: 1.4;
+}
+
+.login-form {
+  margin-top: clamp(18px, 5.4vh, 42px);
+}
+
+.login-field label {
+  font-size: clamp(9px, 1.25vw, 13px);
+}
+
+.login-field input {
+  height: clamp(14px, 2.4vh, 20px);
+}
+
+.login-field + .login-field {
+  margin-top: clamp(16px, 4.6vh, 34px);
+}
+
+.login-field + .login-field input {
+  height: clamp(17px, 2.8vh, 24px);
+}
+
+.login-options {
+  gap: 8px;
+  margin-top: clamp(8px, 2.4vh, 18px);
+  font-size: clamp(8px, 1.2vw, 12px);
+}
+
+.remember-option {
+  gap: 4px;
+}
+
+.remember-option input {
+  width: 12px;
+  height: 12px;
+  background-size: 12px 12px;
+}
+
+.remember-option input:checked {
+  box-shadow: inset 0 0 0 3px #d1d1d6;
+}
+
+.login-submit {
+  width: min(261px, 53%);
+  height: clamp(24px, 6.4vh, 42px);
+  margin-top: clamp(12px, 4.5vh, 28px);
+  border-radius: 8px;
+  font-size: clamp(12px, 1.7vw, 16px);
+}
+
+.login-status {
+  min-height: 1em;
+  margin-top: 4px;
+  font-size: 10px;
+}
+
+.signup-prompt {
+  margin-top: clamp(10px, 3vh, 22px);
+  font-size: clamp(8px, 1.15vw, 12px);
+}
+
+.welcome-panel {
+  min-height: 0;
+  border-radius: 7px;
+}
+
+.student-illustration img {
+  width: auto;
+  height: auto;
+}
+
+.welcome-copy h2 {
+  top: 70.2%;
+  left: 5px;
+  font-size: clamp(23px, 4.2vw, 34px);
+  letter-spacing: -0.8px;
+}
+
+.welcome-copy h2 span {
+  font-size: clamp(12px, 2.2vw, 18px);
+  letter-spacing: 0;
+}
+
+.welcome-copy p {
+  top: 81.5%;
+  left: 9px;
+  font-size: clamp(12px, 2.1vw, 17px);
+}
+
+@media (max-width: 800px) {
+  .login-card {
+    grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+    gap: clamp(12px, 4vw, 24px);
+    min-height: min(580px, calc(100vh - 10vh));
+    padding: 8px 10px 8px clamp(16px, 7.8vw, 38px);
+  }
+
+  .login-form-content {
+    padding-top: 0;
+  }
+
+  .login-form {
+    margin-top: clamp(18px, 5.4vh, 42px);
+  }
+
+  .login-field + .login-field {
+    margin-top: clamp(16px, 4.6vh, 34px);
+  }
+
+  .login-options {
+    margin-top: clamp(8px, 2.4vh, 18px);
+  }
+
+  .login-submit {
+    width: min(261px, 53%);
+    margin-top: clamp(12px, 4.5vh, 28px);
+  }
+
+  .signup-prompt {
+    margin-top: clamp(10px, 3vh, 22px);
+  }
+
+  .welcome-panel {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-page {
+    padding: 14px 10px;
+  }
+
+  .login-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    min-height: 0;
+    padding: 20px 16px;
+  }
+
+  .login-heading h1 {
+    font-size: 26px;
+  }
+
+  .login-options {
+    font-size: 12px;
+  }
+
+  .login-submit {
+    width: 100%;
+  }
+
+  .signup-prompt {
+    font-size: 11px;
+  }
+
+  .welcome-panel {
+    min-height: 300px;
+  }
+
+  .welcome-copy h2 {
+    top: auto;
+    bottom: 67px;
+    font-size: 30px;
+  }
+
+  .welcome-copy h2 span {
+    display: block;
+    margin-top: 4px;
+    font-size: 19px;
+  }
+
+  .welcome-copy p {
+    top: auto;
+    bottom: 18px;
+    font-size: 16px;
+  }
+}
