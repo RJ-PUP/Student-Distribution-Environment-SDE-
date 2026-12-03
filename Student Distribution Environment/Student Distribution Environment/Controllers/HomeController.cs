@@ -10,7 +10,10 @@ namespace Student_Distribution_Environment.Controllers
         {
             return View();
         }
-
+        public IActionResult Signup()
+        {
+            return View();
+        }
         public IActionResult Privacy()
         {
             return View();
