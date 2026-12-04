@@ -38,7 +38,7 @@
                     <svg class="dashboard-icon"><use href="#dashboard-icon-grid" /></svg><span>Dashboard</span>
                 </a>
                 <a class="dashboard-nav-link" href="#courses"><svg class="dashboard-icon"><use href="#dashboard-icon-book" /></svg><span>My Classes</span></a>
-                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled title="Class enrollment is not available yet">
+                <button class="dashboard-nav-link join-class-trigger" id="join-class-trigger" type="button" data-open-join-class aria-haspopup="dialog" aria-controls="join-class-modal" aria-expanded="false">
                     <svg class="dashboard-icon"><use href="#dashboard-icon-plus" /></svg><span>Join Class</span>
                 </button>
                 <a class="dashboard-nav-link" href="#tasks"><svg class="dashboard-icon"><use href="#dashboard-icon-checklist" /></svg><span>My Tasks</span></a>
@@ -138,7 +138,7 @@
                 <section class="dashboard-panel dashboard-tasks" id="tasks" aria-labelledby="dashboard-tasks-title">
                     <div class="dashboard-section-heading">
                         <h2 id="dashboard-tasks-title"><svg class="dashboard-icon"><use href="#dashboard-icon-checklist" /></svg>Upcoming Tasks <span class="dashboard-placeholder-note">Sample tasks</span></h2>
-                        <a href="#tasks">View all <span>›</span></a>
+                        <button class="upcoming-tasks-view-all" id="upcoming-tasks-view-all" type="button" data-open-upcoming-tasks aria-haspopup="dialog" aria-controls="upcoming-tasks-modal" aria-expanded="false">View all <span>›</span></button>
                     </div>
                     <ul class="dashboard-task-list">
                         <li class="dashboard-task dashboard-searchable" data-searchable><span class="dashboard-task-icon"><svg class="dashboard-icon"><use href="#dashboard-icon-checklist" /></svg></span><span>Database Systems Assignment</span><time datetime="2026-12-05">Dec 05</time></li>
@@ -199,6 +199,54 @@
                     </div>
                 </article>
             </div>
+        </section>
+    </div>
+
+    <div class="upcoming-tasks-overlay" id="upcoming-tasks-overlay" hidden>
+        <section class="upcoming-tasks-modal" id="upcoming-tasks-modal" role="dialog" aria-modal="true" aria-labelledby="upcoming-tasks-title" tabindex="-1">
+            <header class="upcoming-tasks-header">
+                <svg class="upcoming-tasks-icon" viewBox="0 0 52 52" aria-hidden="true">
+                    <path d="M10 7h25v37H10a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3Z" fill="#d6d6d8" stroke="currentColor" stroke-width="2" />
+                    <path d="M13 16h17M13 22h17M13 28h12M13 34h14" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M40 7v19m-9-9h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+                <h2 id="upcoming-tasks-title">Upcoming Tasks</h2>
+                <button class="upcoming-tasks-close" id="upcoming-tasks-close" type="button" aria-label="Close upcoming tasks">&times;</button>
+            </header>
+            <div class="upcoming-tasks-list" id="upcoming-tasks-list" role="region" aria-label="Upcoming task list" tabindex="0">
+                <article class="upcoming-tasks-card"><span class="upcoming-tasks-bullet" aria-hidden="true"></span><h3>Logic Design Activity</h3></article>
+                <article class="upcoming-tasks-card"><span class="upcoming-tasks-bullet" aria-hidden="true"></span><h3>Data Structures Quiz</h3></article>
+                <article class="upcoming-tasks-card"><span class="upcoming-tasks-bullet" aria-hidden="true"></span><h3>Group Project Proposal</h3></article>
+                <article class="upcoming-tasks-card"><span class="upcoming-tasks-bullet" aria-hidden="true"></span><h3>Programming Activity</h3></article>
+            </div>
+        </section>
+    </div>
+
+    <div class="join-class-overlay" id="join-class-overlay" hidden>
+        <section class="join-class-modal" id="join-class-modal" role="dialog" aria-modal="true" aria-labelledby="join-class-title" tabindex="-1">
+            <button class="join-class-close" id="join-class-close" type="button" aria-label="Close Join Class popup">&times;</button>
+            <h2 class="join-class-title" id="join-class-title">Let’s go!</h2>
+            <p class="join-class-description" id="join-class-description">To join, get the code from your teacher</p>
+            <form class="join-class-form" id="join-class-form" novalidate>
+                <label class="join-class-visually-hidden" for="join-class-input">Class code</label>
+                <input class="join-class-input" id="join-class-input" name="classCode" type="text" placeholder="ENTER CODE" autocomplete="off" aria-describedby="join-class-description join-class-status" required />
+                <button class="join-class-button" type="submit">Join classroom <span aria-hidden="true">→</span></button>
+                <p class="join-class-status" id="join-class-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </div>
+
+    <div class="join-success-overlay" id="join-success-overlay" hidden>
+        <section class="join-success-modal" id="join-success-modal" role="dialog" aria-modal="true" aria-labelledby="join-success-title" aria-describedby="join-success-description join-success-class-name" tabindex="-1">
+            <div class="join-success-icon" aria-hidden="true">
+                <svg viewBox="0 0 84 84" focusable="false">
+                    <path d="m27 43 10 10 21-23" />
+                </svg>
+            </div>
+            <h2 class="join-success-title" id="join-success-title">Class Joined Successfully!</h2>
+            <p class="join-success-description" id="join-success-description">You are now a member of</p>
+            <p class="join-success-class-name" id="join-success-class-name">Application Development</p>
+            <a class="join-success-button" id="join-success-button" href="#courses">Go to Classroom <span aria-hidden="true">→</span></a>
         </section>
     </div>
 </main>
@@ -340,6 +388,168 @@
                 if (event.key !== "Tab") return;
 
                 const focusable = Array.from(announcementModal.querySelectorAll("button:not(:disabled), [tabindex='0']"));
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            });
+
+            const upcomingTasksOverlay = document.getElementById("upcoming-tasks-overlay");
+            const upcomingTasksModal = document.getElementById("upcoming-tasks-modal");
+            const upcomingTasksClose = document.getElementById("upcoming-tasks-close");
+            const upcomingTasksTriggers = document.querySelectorAll("[data-open-upcoming-tasks]");
+            let upcomingTasksReturnFocus = null;
+
+            function openUpcomingTasks(trigger) {
+                upcomingTasksReturnFocus = trigger;
+                upcomingTasksOverlay.hidden = false;
+                shell.inert = true;
+                document.body.classList.add("upcoming-tasks-body-locked");
+                upcomingTasksTriggers.forEach((button) => button.setAttribute("aria-expanded", "true"));
+                upcomingTasksClose.focus();
+            }
+
+            function closeUpcomingTasks() {
+                if (upcomingTasksOverlay.hidden) return;
+                upcomingTasksOverlay.hidden = true;
+                shell.inert = false;
+                document.body.classList.remove("upcoming-tasks-body-locked");
+                upcomingTasksTriggers.forEach((button) => button.setAttribute("aria-expanded", "false"));
+                if (upcomingTasksReturnFocus) upcomingTasksReturnFocus.focus();
+            }
+
+            upcomingTasksTriggers.forEach((button) => button.addEventListener("click", () => openUpcomingTasks(button)));
+            upcomingTasksClose.addEventListener("click", closeUpcomingTasks);
+            upcomingTasksOverlay.addEventListener("click", (event) => {
+                if (event.target === upcomingTasksOverlay) closeUpcomingTasks();
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (upcomingTasksOverlay.hidden) return;
+                if (event.key === "Escape") {
+                    closeUpcomingTasks();
+                    return;
+                }
+                if (event.key !== "Tab") return;
+
+                const focusable = Array.from(upcomingTasksModal.querySelectorAll("button:not(:disabled), [tabindex='0']"));
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            });
+
+            const joinClassOverlay = document.getElementById("join-class-overlay");
+            const joinClassModal = document.getElementById("join-class-modal");
+            const joinClassTrigger = document.getElementById("join-class-trigger");
+            const joinClassClose = document.getElementById("join-class-close");
+            const joinClassInput = document.getElementById("join-class-input");
+            const joinClassForm = document.getElementById("join-class-form");
+            const joinClassStatus = document.getElementById("join-class-status");
+            const joinSuccessOverlay = document.getElementById("join-success-overlay");
+            const joinSuccessModal = document.getElementById("join-success-modal");
+            const joinSuccessButton = document.getElementById("join-success-button");
+            let joinClassReturnFocus = null;
+
+            function openJoinClass() {
+                joinClassReturnFocus = document.activeElement;
+                setSidebarOpen(false);
+                joinClassOverlay.hidden = false;
+                joinClassInput.setCustomValidity("");
+                joinClassStatus.textContent = "";
+                shell.inert = true;
+                document.body.classList.add("join-class-body-locked");
+                joinClassTrigger.setAttribute("aria-expanded", "true");
+                joinClassTrigger.classList.add("is-active");
+                joinClassInput.focus();
+            }
+
+            function closeJoinClass() {
+                if (joinClassOverlay.hidden) return;
+                joinClassOverlay.hidden = true;
+                shell.inert = false;
+                document.body.classList.remove("join-class-body-locked");
+                joinClassTrigger.setAttribute("aria-expanded", "false");
+                joinClassTrigger.classList.remove("is-active");
+                if (joinClassReturnFocus) joinClassReturnFocus.focus();
+            }
+
+            function openJoinSuccess() {
+                joinClassOverlay.hidden = true;
+                joinSuccessOverlay.hidden = false;
+                joinClassTrigger.setAttribute("aria-expanded", "false");
+                joinClassTrigger.classList.remove("is-active");
+                joinSuccessButton.focus();
+            }
+
+            function closeJoinSuccess() {
+                if (joinSuccessOverlay.hidden) return;
+                joinSuccessOverlay.hidden = true;
+                shell.inert = false;
+                document.body.classList.remove("join-class-body-locked");
+                if (joinClassReturnFocus) joinClassReturnFocus.focus();
+            }
+
+            joinClassTrigger.addEventListener("click", openJoinClass);
+            joinClassClose.addEventListener("click", closeJoinClass);
+            joinClassOverlay.addEventListener("click", (event) => {
+                if (event.target === joinClassOverlay) closeJoinClass();
+            });
+            joinSuccessOverlay.addEventListener("click", (event) => {
+                if (event.target === joinSuccessOverlay) closeJoinSuccess();
+            });
+            joinSuccessButton.addEventListener("click", () => {
+                joinSuccessOverlay.hidden = true;
+                shell.inert = false;
+                document.body.classList.remove("join-class-body-locked");
+            });
+
+            joinClassInput.addEventListener("input", () => {
+                joinClassInput.setCustomValidity("");
+                joinClassStatus.textContent = "";
+            });
+            joinClassInput.addEventListener("invalid", () => {
+                joinClassStatus.textContent = "Please enter a class code.";
+            });
+            joinClassForm.addEventListener("submit", (event) => {
+                event.preventDefault();
+                if (!joinClassInput.value.trim()) {
+                    joinClassInput.setCustomValidity("Please enter a class code.");
+                    joinClassStatus.textContent = "Please enter a class code.";
+                    joinClassInput.reportValidity();
+                    return;
+                }
+
+                joinClassInput.setCustomValidity("");
+                joinClassStatus.textContent = "";
+                openJoinSuccess();
+            });
+
+            document.addEventListener("keydown", (event) => {
+                const activeOverlay = !joinClassOverlay.hidden
+                    ? joinClassOverlay
+                    : !joinSuccessOverlay.hidden ? joinSuccessOverlay : null;
+                if (!activeOverlay) return;
+
+                if (event.key === "Escape") {
+                    if (!joinClassOverlay.hidden) closeJoinClass();
+                    else closeJoinSuccess();
+                    return;
+                }
+                if (event.key !== "Tab") return;
+
+                const activeModal = activeOverlay === joinClassOverlay ? joinClassModal : joinSuccessModal;
+                const focusable = Array.from(activeModal.querySelectorAll("a[href], button:not(:disabled), input:not(:disabled), [tabindex='0']"));
                 const first = focusable[0];
                 const last = focusable[focusable.length - 1];
                 if (event.shiftKey && document.activeElement === first) {
