@@ -1,8 +1,79 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Login | Student Portal";
+    ViewData["StandalonePage"] = true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<main class="login-page">
+    <section class="login-card" aria-label="Student Portal login">
+        <div class="login-form-panel">
+            <div class="login-form-content">
+                <header class="login-heading">
+                    <h1>LOGIN</h1>
+                    <p>Enter your account details</p>
+                </header>
+
+                <form class="login-form" id="login-form" autocomplete="on">
+                    <div class="login-field">
+                        <label for="username">Username</label>
+                        <input id="username" name="username" type="text" autocomplete="username" required />
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required />
+                    </div>
+
+                    <div class="login-options">
+                        <label class="remember-option" for="remember-me">
+                            <input id="remember-me" name="rememberMe" type="checkbox" />
+                            <span>Remember me</span>
+                        </label>
+                        <a class="login-link forgot-link" asp-area="" asp-controller="Home" asp-action="ForgotPassword">Forgot Password?</a>
+                    </div>
+
+                    <button class="login-submit" type="submit">Login</button>
+                    <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
+                </form>
+
+                <p class="signup-prompt"> Don’t have an account? <a class="login-link" asp-controller="Home" asp-action="Signup">Sign up</a>
+</p>
+            </div>
+        </div>
+
+        <aside class="welcome-panel" aria-label="Welcome to Student Portal">
+            <div class="student-illustration" aria-hidden="true">
+                <img src="~/images/login/illustration-01.svg" alt="" style="top:57.35%;right:42.78%;bottom:40.81%;left:43.73%" />
+                <img src="~/images/login/illustration-02.svg" alt="" style="top:57.35%;right:42.78%;bottom:40.81%;left:43.73%" />
+                <img src="~/images/login/illustration-03.svg" alt="" style="top:14.47%;right:41.22%;bottom:40.95%;left:39.17%" />
+                <img src="~/images/login/illustration-04.svg" alt="" style="top:58.7%;right:24.79%;bottom:40.12%;left:62.88%" />
+                <img src="~/images/login/illustration-05.svg" alt="" style="top:58.7%;right:24.79%;bottom:40.12%;left:62.88%" />
+                <img src="~/images/login/illustration-06.svg" alt="" style="top:32.68%;right:25.15%;bottom:42.16%;left:69.55%" />
+                <img src="~/images/login/illustration-07.svg" alt="" style="top:14.24%;right:24.17%;bottom:40.68%;left:60.56%" />
+                <img src="~/images/login/illustration-08.svg" alt="" style="top:57.65%;right:28.23%;bottom:40.65%;left:67.35%" />
+                <img src="~/images/login/illustration-09.svg" alt="" style="top:27.44%;right:37.78%;bottom:68.96%;left:59.57%" />
+                <img src="~/images/login/illustration-10.svg" alt="" style="top:27.23%;right:37.54%;bottom:71.78%;left:59.73%" />
+                <img src="~/images/login/illustration-11.svg" alt="" style="top:28.22%;right:37.99%;bottom:70%;left:59.73%" />
+                <img src="~/images/login/illustration-12.svg" alt="" style="top:18.32%;right:31.83%;bottom:79.85%;left:65.25%" />
+                <img src="~/images/login/illustration-13.svg" alt="" style="top:23.32%;right:28.34%;bottom:61.59%;left:67.16%" />
+                <img src="~/images/login/illustration-14.svg" alt="" style="top:23%;right:28.15%;bottom:68.35%;left:67.75%" />
+                <img src="~/images/login/illustration-15.svg" alt="" style="top:58.48%;right:62.25%;bottom:40.35%;left:25.93%" />
+                <img src="~/images/login/illustration-16.svg" alt="" style="top:58.48%;right:62.25%;bottom:40.35%;left:25.93%" />
+                <img src="~/images/login/illustration-17.svg" alt="" style="top:27.11%;right:58.92%;bottom:69.89%;left:38.23%" />
+                <img src="~/images/login/illustration-18.svg" alt="" style="top:15.39%;right:58.97%;bottom:40.66%;left:24%" />
+            </div>
+            <div class="welcome-copy">
+                <h2><strong>Welcome</strong> <span>to Student Portal</span></h2>
+                <p>Login to access your account</p>
+            </div>
+        </aside>
+    </section>
+</main>
+
+@section Scripts {
+    <script>
+        document.getElementById("login-form").addEventListener("submit", function (event) {
+            event.preventDefault();
+            document.getElementById("login-status").textContent = "Login is not connected to an account yet.";
+        });
+    </script>
+}
