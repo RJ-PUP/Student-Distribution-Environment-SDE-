@@ -1,0 +1,100 @@
+﻿@model Student_Distribution_Environment.ViewModels.MyClassesViewModel
+
+@{
+    ViewData["Title"] = "My Classes";
+    ViewData["StandalonePage"] = true;
+}
+
+<link rel="stylesheet" href="~/css/myclasses.css" asp-append-version="true" />
+
+<main class="dashboard-page myclasses-page">
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar">
+            <a class="dashboard-brand" asp-area="" asp-controller="Home" asp-action="Dashboard">
+                <span class="dashboard-brand-mark">SDE</span>
+                <span class="dashboard-brand-copy"><strong>SDE</strong><small>Student Distribution<br />Environment</small></span>
+            </a>
+
+            <nav class="dashboard-nav">
+                <a class="dashboard-nav-link" asp-area="" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                <a class="dashboard-nav-link is-active" asp-area="" asp-controller="MyClasses" asp-action="Index" aria-current="page">My Classes</a>
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Join Class</button>
+                <a class="dashboard-nav-link" asp-area="" asp-controller="Tasks" asp-action="Index">My Tasks</a>
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Messages</button>
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Settings</button>
+            </nav>
+
+            <div class="dashboard-sidebar-footer">
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Logout</button>
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-navbar">
+                <label class="dashboard-search">
+                    <input id="classSearch" type="search" placeholder="Search" aria-label="Search classes" autocomplete="off" />
+                </label>
+
+                <div class="myclasses-profile">
+                    <strong>@Model.StudentName</strong><small>@Model.YearLevel</small>
+                </div>
+            </header>
+
+            <h1 class="myclasses-title">My Classes</h1>
+
+            <div class="myclasses-grid">
+                @foreach (var classroom in Model.Classrooms)
+                {
+                    <article class="myclasses-card">
+                        <div class="myclasses-card-header">
+                            <h2>@classroom.ClassName</h2>
+                            <p>@classroom.Course - @classroom.YearLevel</p>
+                        </div>
+
+                        <div class="myclasses-card-body">
+                            <p>Instructor: @classroom.InstructorName</p>
+                            <p>@classroom.StudentCount Students</p>
+
+                            <hr />
+
+                            <h3>Class Updates</h3>
+                            <ul>
+                                <li>Announcements</li>
+                                <li>Tasks</li>
+                                <li>Materials</li>
+                            </ul>
+
+                            <a class="myclasses-view-button" asp-area="" asp-controller="MyClasses" asp-action="Details" asp-route-id="@classroom.ClassID">View Classroom <span>→</span></a>
+                        </div>
+                    </article>
+                }
+
+                @if (Model.Classrooms.Count == 0)
+                {
+                    <p>You haven't joined any classes yet.</p>
+                }
+            </div>
+
+            <div class="myclasses-add">
+                <span>Add Class</span>
+                <button type="button" aria-label="Add class" disabled>+</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        (() => {
+            const searchInput = document.getElementById("classSearch");
+
+            searchInput.addEventListener("input", () => {
+                const query = searchInput.value.trim().toLocaleLowerCase();
+
+                document.querySelectorAll(".myclasses-card").forEach((item) => {
+                    item.hidden = query.length > 0 && !item.textContent.toLocaleLowerCase().includes(query);
+                });
+            });
+        })();
+    </script>
+}

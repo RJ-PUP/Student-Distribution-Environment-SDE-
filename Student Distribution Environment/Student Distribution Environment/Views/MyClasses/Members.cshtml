@@ -1,0 +1,51 @@
+﻿@model Student_Distribution_Environment.ViewModels.ClassroomMembersViewModel
+
+<div class="members-overlay">
+    <a class="members-backdrop" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close members"></a>
+
+    <section class="members-modal" role="dialog" aria-modal="true" aria-labelledby="members-title">
+        <header class="members-header">
+            <div class="members-header-icon" aria-hidden="true">♟</div>
+
+            <div class="members-heading">
+                <h2 id="members-title">Members</h2>
+                <p>Meet our team and fellow members</p>
+            </div>
+
+            <a class="members-close" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close members">×</a>
+        </header>
+
+        <div class="members-list">
+            @foreach (var member in Model.Members)
+            {
+                <article class="members-card">
+                    @if (!string.IsNullOrWhiteSpace(member.ProfileImageUrl))
+                    {
+                        <img class="members-avatar" src="@member.ProfileImageUrl" alt="" />
+                    }
+                    else
+                    {
+                        <span class="members-avatar members-avatar-placeholder" aria-hidden="true">
+                            @(string.IsNullOrWhiteSpace(member.FullName) ? "?" : member.FullName.Substring(0, 1))
+                        </span>
+                    }
+
+                    <div class="members-person">
+                        <h3>@member.FullName</h3>
+                        <span class="members-role">@member.Role</span>
+                    </div>
+
+                    <div class="members-course">
+                        <span aria-hidden="true">🎓</span>
+                        <span>@member.CourseSection</span>
+                    </div>
+                </article>
+            }
+
+            @if (Model.Members.Count == 0)
+            {
+                <p class="classroom-empty">No members yet.</p>
+            }
+        </div>
+    </section>
+</div>

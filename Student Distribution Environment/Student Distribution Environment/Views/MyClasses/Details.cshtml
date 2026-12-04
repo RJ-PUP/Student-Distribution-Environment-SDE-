@@ -1,0 +1,183 @@
+﻿@model Student_Distribution_Environment.ViewModels.ClassroomDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Classroom.ClassName;
+    ViewData["StandalonePage"] = true;
+}
+
+<link rel="stylesheet" href="~/css/myclasses.css" asp-append-version="true" />
+
+<main class="dashboard-page myclasses-page">
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar">
+            <a class="dashboard-brand" asp-area="" asp-controller="Home" asp-action="Dashboard">
+                <span class="dashboard-brand-mark">SDE</span>
+                <span class="dashboard-brand-copy"><strong>SDE</strong><small>Student Distribution<br />Environment</small></span>
+            </a>
+
+            <nav class="dashboard-nav">
+                <a class="dashboard-nav-link" asp-area="" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                <a class="dashboard-nav-link is-active" asp-area="" asp-controller="MyClasses" asp-action="Index">My Classes</a>
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Join Class</button>
+                <a class="dashboard-nav-link" asp-area="" asp-controller="Tasks" asp-action="Index">My Tasks</a>
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Messages</button>
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Settings</button>
+            </nav>
+
+            <div class="dashboard-sidebar-footer">
+                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled>Logout</button>
+            </div>
+        </aside>
+
+        <div class="dashboard-main">
+            <header class="dashboard-navbar">
+                <label class="dashboard-search">
+                    <input type="search" placeholder="Search" aria-label="Search" disabled />
+                </label>
+
+                <div class="myclasses-profile">
+                    <strong>@Model.StudentName</strong><small>@Model.YearLevel</small>
+                </div>
+            </header>
+
+            <a class="classroom-back" asp-controller="MyClasses" asp-action="Index">← Back to My Classes</a>
+
+            <section class="classroom-banner">
+                <span class="classroom-year">@Model.Classroom.YearLevel - @Model.Classroom.Course</span>
+                <h1>@Model.Classroom.ClassName</h1>
+
+                <div class="classroom-info">
+                    <span>@Model.Classroom.InstructorName</span>
+                    <a class="classroom-members-link" asp-controller="MyClasses" asp-action="Members" asp-route-id="@Model.Classroom.ClassID">@Model.Classroom.StudentCount Members</a>
+                </div>
+            </section>
+
+            <div class="classroom-content">
+                <section class="classroom-panel">
+                    <h2>Class Announcements</h2>
+
+                    @foreach (var announcement in Model.Announcements)
+                    {
+                        <article class="classroom-post">
+                            <div class="classroom-post-header">
+                                <span class="classroom-avatar" aria-hidden="true">●</span>
+                                <div>
+                                    <strong>@announcement.AuthorName</strong>
+                                    <small>@announcement.CreatedAt.ToString("MMM dd, yyyy - h:mm tt")</small>
+                                </div>
+                            </div>
+
+                            <h3>@announcement.PostTitle</h3>
+                            <p>@announcement.PostDescription</p>
+                        </article>
+                    }
+
+                    @if (Model.Announcements.Count == 0)
+                    {
+                        <p class="classroom-empty">No announcements yet.</p>
+                    }
+                </section>
+
+                <div class="classroom-right">
+                    <section class="classroom-panel">
+                        <h2>Learning Materials</h2>
+
+                        @foreach (var material in Model.Materials)
+                        {
+                            <article class="classroom-material">
+                                <span class="classroom-file-icon">@material.FileType</span>
+
+                                <div class="classroom-file-info">
+                                    <strong>@material.FileName</strong>
+                                    <small>@material.FileSize</small>
+                                    <small>@material.UploadedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+
+                                <button class="classroom-download" type="button" aria-label="Download material" disabled>↓</button>
+                            </article>
+                        }
+
+                        @if (Model.Materials.Count == 0)
+                        {
+                            <p class="classroom-empty">No learning materials yet.</p>
+                        }
+                    </section>
+
+                    <section class="classroom-panel">
+                        <h2>
+                            <a class="classroom-messenger-link" asp-controller="MyClasses" asp-action="Messages" asp-route-id="@Model.Classroom.ClassID">Class Messenger</a>
+                        </h2>
+
+                        @foreach (var message in Model.Messages)
+                        {
+                            <article class="classroom-post">
+                                <div class="classroom-post-header">
+                                    <span class="classroom-avatar" aria-hidden="true">●</span>
+                                    <div>
+                                        <strong>@message.AuthorName</strong>
+                                        <small>@message.CreatedAt.ToString("MMM dd, yyyy - h:mm tt")</small>
+                                    </div>
+                                </div>
+
+                                <p>@message.Message</p>
+                                <a class="classroom-comments" asp-controller="MyClasses" asp-action="Messages" asp-route-id="@Model.Classroom.ClassID">@message.CommentCount comments</a>
+                            </article>
+                        }
+
+                        @if (Model.Messages.Count == 0)
+                        {
+                            <p class="classroom-empty">No messages yet.</p>
+                        }
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@if (ViewData["MembersModel"] is Student_Distribution_Environment.ViewModels.ClassroomMembersViewModel membersModel)
+{
+    <partial name="Members" model="membersModel" />
+}
+
+@if (ViewData["MessagesModel"] is Student_Distribution_Environment.ViewModels.ClassroomMessagesViewModel messagesModel)
+{
+    <partial name="Messages" model="messagesModel" />
+}
+
+@section Scripts {
+    <script>
+        (() => {
+            const searchInput = document.querySelector("#conversationSearch");
+            const chatHistory = document.querySelector("#messengerChatHistory");
+
+            if (searchInput instanceof HTMLInputElement) {
+                searchInput.addEventListener("input", () => {
+                    const query = searchInput.value.trim().toLowerCase();
+
+                    document.querySelectorAll(".messenger-contact").forEach((contact) => {
+                        if (contact instanceof HTMLElement) {
+                            contact.hidden = !(contact.textContent ?? "").toLowerCase().includes(query);
+                        }
+                    });
+                });
+            }
+
+            if (chatHistory instanceof HTMLElement) {
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+            }
+
+            const closeButton = document.querySelector(".messenger-close, .members-close");
+
+            if (closeButton instanceof HTMLAnchorElement) {
+                closeButton.focus();
+
+                document.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") {
+                        closeButton.click();
+                    }
+                });
+            }
+        })();
+    </script>
+}

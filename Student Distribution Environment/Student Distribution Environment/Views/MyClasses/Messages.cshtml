@@ -1,0 +1,151 @@
+﻿@model Student_Distribution_Environment.ViewModels.ClassroomMessagesViewModel
+
+@{
+    var selectedConversation = Model.Conversations.FirstOrDefault(c => c.UserID == Model.SelectedUserID);
+}
+
+<div class="messenger-overlay">
+    <a class="messenger-backdrop" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close messenger"></a>
+
+    <section class="messenger-modal" role="dialog" aria-modal="true" aria-labelledby="messenger-title">
+        <header class="messenger-header">
+            <div class="messenger-header-icon" aria-hidden="true">☏</div>
+
+            <div class="messenger-heading">
+                <h2 id="messenger-title">@Model.Classroom.ClassName</h2>
+                <p>Class Messenger</p>
+            </div>
+
+            <a class="messenger-close" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close messenger">×</a>
+        </header>
+
+        <div class="messenger-body">
+            <aside class="messenger-sidebar">
+                <div class="messenger-search">
+                    <input id="conversationSearch" type="search" placeholder="Search" aria-label="Search conversations" autocomplete="off" />
+                    <span aria-hidden="true">⌕</span>
+                </div>
+
+                <div class="messenger-contacts">
+                    @foreach (var conversation in Model.Conversations)
+                    {
+                        <a class="messenger-contact @(conversation.UserID == Model.SelectedUserID ? "is-selected" : "")" asp-controller="MyClasses" asp-action="Messages" asp-route-id="@Model.Classroom.ClassID" asp-route-selectedUserID="@conversation.UserID">
+
+                            <div class="messenger-avatar">
+                                @if (!string.IsNullOrWhiteSpace(conversation.ProfileImageUrl))
+                                {
+                                    <img src="@conversation.ProfileImageUrl" alt="" />
+                                }
+                                else
+                                {
+                                    <span>@(string.IsNullOrWhiteSpace(conversation.FullName) ? "?" : conversation.FullName.Substring(0, 1))</span>
+                                }
+
+                                @if (conversation.IsOnline)
+                                {
+                                    <span class="messenger-online" aria-label="Online"></span>
+                                }
+                            </div>
+
+                            <div class="messenger-contact-info">
+                                <strong>@conversation.FullName</strong>
+                                <small>@conversation.LastMessage</small>
+                            </div>
+
+                            <div class="messenger-contact-meta">
+                                <small>@conversation.LastMessageAt.ToString("h:mm tt")</small>
+
+                                @if (conversation.UnreadCount > 0)
+                                {
+                                    <span class="messenger-unread">@conversation.UnreadCount</span>
+                                }
+                            </div>
+                        </a>
+                    }
+
+                    @if (Model.Conversations.Count == 0)
+                    {
+                        <p class="classroom-empty">No conversations yet.</p>
+                    }
+                </div>
+            </aside>
+
+            <div class="messenger-chat">
+                @if (selectedConversation != null)
+                {
+                    <header class="messenger-chat-header">
+                        <div class="messenger-avatar">
+                            @if (!string.IsNullOrWhiteSpace(selectedConversation.ProfileImageUrl))
+                            {
+                                <img src="@selectedConversation.ProfileImageUrl" alt="" />
+                            }
+                            else
+                            {
+                                <span>@(string.IsNullOrWhiteSpace(selectedConversation.FullName) ? "?" : selectedConversation.FullName.Substring(0, 1))</span>
+                            }
+
+                            @if (selectedConversation.IsOnline)
+                            {
+                                <span class="messenger-online" aria-label="Online"></span>
+                            }
+                        </div>
+
+                        <div class="messenger-chat-person">
+                            <strong>@selectedConversation.FullName</strong>
+                            <small>@selectedConversation.Role | @selectedConversation.CourseSection</small>
+                        </div>
+                    </header>
+
+                    <div class="messenger-chat-history" id="messengerChatHistory">
+                        @foreach (var day in selectedConversation.Messages.OrderBy(m => m.SentAt).GroupBy(m => m.SentAt.Date))
+                        {
+                            <div class="messenger-date">
+                                @(day.Key == DateTime.Today ? "Today, " + day.Key.ToString("MMMM dd") : day.Key.ToString("MMMM dd, yyyy"))
+                            </div>
+
+                            @foreach (var message in day)
+                            {
+                                <div class="messenger-message @(message.IsOwnMessage ? "is-own" : "is-received")">
+                                    <div class="messenger-bubble">@message.Message</div>
+                                    <small>@message.SentAt.ToString("h:mm tt")</small>
+                                </div>
+                            }
+                        }
+
+                        @if (selectedConversation.Messages.Count == 0)
+                        {
+                            <p class="classroom-empty">No messages yet.</p>
+                        }
+                    </div>
+
+                    <div class="messenger-composer">
+                        <button class="messenger-attachment" type="button" aria-label="Attach file" disabled>
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.48-8.48" />
+                            </svg>
+                        </button>
+
+                        <div class="messenger-input-wrap">
+                            <input id="messengerInput" type="text" placeholder="Enter a message" aria-label="Enter a message" autocomplete="off" />
+
+                            <button class="messenger-emoji" type="button" aria-label="Emoji" disabled>☺</button>
+                        </div>
+
+                        <button class="messenger-send" type="button" aria-label="Send message" disabled>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M22 2L7 13" />
+                                <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                            </svg>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="messenger-empty">
+                        <p>Select a conversation to start chatting.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</div>
