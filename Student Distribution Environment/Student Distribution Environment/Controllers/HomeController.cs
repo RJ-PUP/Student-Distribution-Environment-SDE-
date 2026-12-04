@@ -10,6 +10,17 @@ namespace Student_Distribution_Environment.Controllers
         {
             return View();
         }
+
+        public IActionResult Dashboard()
+        {
+            return View();
+        }
+
+        public IActionResult ForgotPassword()
+        {
+            return View();
+        }
+
         public IActionResult Signup()
         {
             return View();
