@@ -1,18 +1,28 @@
 ﻿@model Student_Distribution_Environment.ViewModels.ClassroomMembersViewModel
 
 <div class="members-overlay">
-    <a class="members-backdrop" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close members"></a>
+    <a class="members-backdrop" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close members" tabindex="-1"></a>
 
     <section class="members-modal" role="dialog" aria-modal="true" aria-labelledby="members-title">
         <header class="members-header">
-            <div class="members-header-icon" aria-hidden="true">♟</div>
+            <div class="members-header-icon" aria-hidden="true">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+            </div>
 
             <div class="members-heading">
                 <h2 id="members-title">Members</h2>
                 <p>Meet our team and fellow members</p>
             </div>
 
-            <a class="members-close" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close members">×</a>
+            <a class="members-close" asp-controller="MyClasses" asp-action="Details" asp-route-id="@Model.Classroom.ClassID" aria-label="Close members">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                </svg>
+            </a>
         </header>
 
         <div class="members-list">
@@ -26,7 +36,7 @@
                     else
                     {
                         <span class="members-avatar members-avatar-placeholder" aria-hidden="true">
-                            @(string.IsNullOrWhiteSpace(member.FullName) ? "?" : member.FullName.Substring(0, 1))
+                            @(string.IsNullOrWhiteSpace(member.FullName) ? "?" : member.FullName.Substring(0, 1).ToUpperInvariant())
                         </span>
                     }
 
@@ -36,7 +46,11 @@
                     </div>
 
                     <div class="members-course">
-                        <span aria-hidden="true">🎓</span>
+                        <svg class="members-course-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m2 10 10-5 10 5-10 5-10-5Z" />
+                            <path d="M6 12v5c3 3 9 3 12 0v-5M22 10v6" />
+                        </svg>
+
                         <span>@member.CourseSection</span>
                     </div>
                 </article>
