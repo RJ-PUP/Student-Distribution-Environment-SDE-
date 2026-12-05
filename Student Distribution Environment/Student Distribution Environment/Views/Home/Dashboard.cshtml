@@ -44,9 +44,9 @@
                     <svg class="dashboard-icon"><use href="#dashboard-icon-plus" /></svg><span>Join Class</span>
                 </button>
                 <a class="dashboard-nav-link" href="#tasks"><svg class="dashboard-icon"><use href="#dashboard-icon-checklist" /></svg><span>My Tasks</span></a>
-                <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled title="Messaging is not available yet">
+                <a class="dashboard-nav-link" asp-area="" asp-controller="Messages" asp-action="Index">
                     <svg class="dashboard-icon"><use href="#dashboard-icon-mail" /></svg><span>Messages</span>
-                </button>
+                </a>
                 <button class="dashboard-nav-link dashboard-nav-disabled" type="button" disabled title="Settings are not available yet">
                     <svg class="dashboard-icon"><use href="#dashboard-icon-gear" /></svg><span>Settings</span>
                 </button>
@@ -117,7 +117,9 @@
                 <section class="dashboard-quick-access" id="quick-access" aria-label="Quick access">
                     <a class="dashboard-quick-card" asp-area="" asp-controller="MyClasses" asp-action="Index"><svg class="dashboard-icon"><use href="#dashboard-icon-book" /></svg><span>View<br />My Classes</span></a>
                     <a class="dashboard-quick-card" href="#tasks"><svg class="dashboard-icon"><use href="#dashboard-icon-calendar" /></svg><span>Check<br />My Tasks</span></a>
-                    <button class="dashboard-quick-card dashboard-quick-disabled" type="button" disabled title="Messaging is not available yet"><svg class="dashboard-icon"><use href="#dashboard-icon-mail" /></svg><span>Messages</span></button>
+                    <a class="dashboard-quick-card" asp-area="" asp-controller="Messages" asp-action="Index">
+                        <svg class="dashboard-icon"><use href="#dashboard-icon-mail" /></svg><span>Messages</span>
+                    </a>
                     <button class="dashboard-quick-card dashboard-quick-disabled" type="button" disabled title="Grades are not available yet"><svg class="dashboard-icon"><use href="#dashboard-icon-chart" /></svg><span>View Grades</span></button>
                 </section>
 
