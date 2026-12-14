@@ -1,0 +1,49 @@
+@page
+@model Student_Distribution_Environment.Areas.Identity.Pages.Account.RegisterModel
+@{ ViewData["Title"] = "Create account"; }
+<section class="sheet form-sheet narrow">
+    <span class="clipboard-mark" aria-hidden="true"></span>
+    <h1>Create account</h1>
+
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+        <div asp-validation-summary="All" tabindex="-1" class="error-summary" role="alert"></div>
+        <div class="row gx-3 register-names">
+            <div class="col-sm-6">
+                <div class="field">
+                    <label asp-for="Input.FirstName"></label>
+                    <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                    <span asp-validation-for="Input.FirstName"></span>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="field">
+                    <label asp-for="Input.LastName"></label>
+                    <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                    <span asp-validation-for="Input.LastName"></span>
+                </div>
+            </div>
+        </div>
+    <div class="field">
+        <label asp-for="Input.StudentNumber"></label>
+        <input asp-for="Input.StudentNumber" class="form-control"  />
+        <span asp-validation-for="Input.StudentNumber"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Email"></label>
+        <input asp-for="Input.Email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Input.Email"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Password"></label>
+        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.Password"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.ConfirmPassword"></label>
+        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="Input.ConfirmPassword"></span>
+    </div>
+        <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+    <p class="mt-3 mb-0">Already registered? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a></p>
+</section>

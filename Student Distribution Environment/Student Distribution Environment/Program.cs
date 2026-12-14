@@ -1,53 +1,65 @@
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Student_Distribution_Environment.Data;
-using Microsoft.AspNetCore.Identity;
 using Student_Distribution_Environment.Models;
+using Npgsql;
 
-namespace Student_Distribution_Environment
+namespace Student_Distribution_Environment;
+
+public class Program
 {
-    public class Program
+    public static async System.Threading.Tasks.Task Main(string[] args)
     {
-        public static void Main(string[] args)
+        var builder = WebApplication.CreateBuilder(args);
+        builder.Services.AddControllersWithViews(options =>
+            options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+        builder.Services.AddRazorPages();
+
+        var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
+            throw new InvalidOperationException("The DefaultConnection connection string is missing.");
+        builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
+        builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
+            .AddEntityFrameworkStores<ApplicationDbContext>();
+        if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
-            var builder = WebApplication.CreateBuilder(args);
-
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
-
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
-                throw new InvalidOperationException("The DefaultConnection connection string is missing.");
-
-            builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
-
-            builder.Services.AddDefaultIdentity<ApplicationUser>().AddEntityFrameworkStores<ApplicationDbContext>();
-
-            builder.Services.AddRazorPages();
-
-            var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
-
-            app.UseHttpsRedirection();
-            app.UseRouting();
-
-            app.UseAuthentication();
-            app.UseAuthorization();
-
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
-                .WithStaticAssets();
-
-            app.MapRazorPages();
-
-            app.Run();
+            builder.Services.AddDataProtection().PersistKeysToFileSystem(Directory.CreateDirectory(keyDirectory));
         }
+
+        var app = builder.Build();
+        if (app.Configuration["sde-action"] is string action)
+        {
+            if (!app.Environment.IsDevelopment() || !IsDemoDatabase(connectionString))
+                throw new InvalidOperationException("Demo commands require Development and a loopback sde_unofficial database.");
+
+            await using var scope = app.Services.CreateAsyncScope();
+            if (action != "migrate")
+                throw new InvalidOperationException("Choose migrate.");
+            await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+            return;
+        }
+
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseExceptionHandler("/Home/Error");
+            app.UseHsts();
+            app.UseHttpsRedirection();
+        }
+
+        app.UseRouting();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapStaticAssets();
+        app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
+        app.MapRazorPages();
+        await app.RunAsync();
+    }
+
+    private static bool IsDemoDatabase(string connectionString)
+    {
+        var target = new NpgsqlConnectionStringBuilder(connectionString);
+        return target.Host is "127.0.0.1" or "localhost" or "::1"
+            && target.Database?.StartsWith("sde_unofficial", StringComparison.Ordinal) == true;
     }
 }

@@ -1,0 +1,32 @@
+@page
+@model Student_Distribution_Environment.Areas.Identity.Pages.Account.Manage.IndexModel
+@{ ViewData["Title"] = "Profile"; }
+<section class="sheet form-sheet narrow">
+    <h1>Profile</h1>
+    <dl><dt>Email</dt><dd>@Model.Email</dd><dt>Student number</dt><dd>@Model.StudentNumber</dd></dl>
+    <form method="post" >
+        <div asp-validation-summary="All" tabindex="-1" class="error-summary" role="alert"></div>
+    <div class="field">
+        <label asp-for="Input.FirstName"></label>
+        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+        <span asp-validation-for="Input.FirstName"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.MiddleName"></label>
+        <input asp-for="Input.MiddleName" class="form-control" autocomplete="additional-name" />
+        <span asp-validation-for="Input.MiddleName"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.LastName"></label>
+        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+        <span asp-validation-for="Input.LastName"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Input.Course"></label>
+        <input asp-for="Input.Course" class="form-control"  />
+        <span asp-validation-for="Input.Course"></span>
+    </div>
+        <button class="btn btn-primary" type="submit">Save changes</button>
+    </form>
+
+</section>

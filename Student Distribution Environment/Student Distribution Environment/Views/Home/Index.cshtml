@@ -1,8 +1,17 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@model string
+@{ ViewData["Title"] = "Home"; }
+<section class="sheet form-sheet">
+    <h1>Student Distribution Environment</h1>
+    @if (Model is null)
+    {
+        <div class="actions">
+            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+        </div>
+    }
+    else
+    {
+        <p>Signed in as @Model</p>
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Manage/Index">View profile</a>
+    }
+</section>

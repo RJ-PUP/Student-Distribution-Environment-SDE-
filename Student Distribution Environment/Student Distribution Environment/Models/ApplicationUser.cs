@@ -1,58 +1,32 @@
-﻿using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
 
-namespace Student_Distribution_Environment.Models
+namespace Student_Distribution_Environment.Models;
+
+public class ApplicationUser : IdentityUser
 {
-    public class ApplicationUser : IdentityUser
+    public ApplicationUser(string studentID, string email, string firstName, string lastName,
+        string? course = null, string? middleName = null)
     {
-        private string _studentID;
-        private string? _course;
-        private string _firstName;
-        private string _lastName;
-        private string? _middleName;//nullable since optional
-        private string _fullName;
-
-        public ApplicationUser(string studentID,
-                               string email,
-                               string firstName,
-                               string lastName,
-                               string? course = null,
-                               string? middleName = null)
-        {
-            _studentID = studentID;
-            Email = email;
-            _course = course;
-            _firstName = firstName;
-            _lastName = lastName;
-            _middleName = middleName;
-            if (string.IsNullOrWhiteSpace(middleName))
-            {
-                _fullName = firstName + " " + lastName;
-            } else
-            {
-                _fullName = firstName + " " + middleName + " " + lastName;
-            }
-        }
-     
-        public string StudentID { get { return _studentID; } set { _studentID = value; } }
-        public string? Course { get { return _course; } set { _course = value; } }
-        public string FirstName { get { return _firstName; } set { _firstName = value; SetFullName(); } }
-        public string? MiddleName { get { return _middleName; } set { _middleName = value;  SetFullName(); } }
-        public string LastName { get { return _lastName; } set { _lastName = value;  SetFullName(); } }
-        public string FullName { get { return _fullName; } }
-
-        private void SetFullName()
-        {
-            if (string.IsNullOrWhiteSpace(_middleName))
-            {
-                _fullName = _firstName + " " + _lastName;
-            }
-            else
-            {
-                _fullName = _firstName + " " + _middleName + " " + _lastName;
-            }
-        }
-
-           
+        StudentID = studentID;
+        Email = email;
+        FirstName = firstName;
+        LastName = lastName;
+        Course = course;
+        MiddleName = middleName;
     }
+
+    [Required, Display(Name = "Student number")]
+    public string StudentID { get; private set; }
+    [Required, Display(Name = "First name")]
+    public string FirstName { get; set; }
+    [Required, Display(Name = "Last name")]
+    public string LastName { get; set; }
+    public string? Course { get; set; }
+    [Display(Name = "Middle name")]
+    public string? MiddleName { get; set; }
+    [NotMapped, Display(Name = "Full name")]
+    public string FullName => string.Join(" ", new[] { FirstName, MiddleName, LastName }
+        .Where(part => !string.IsNullOrWhiteSpace(part)));
 }
