@@ -25,6 +25,7 @@ public class Program
             .AddEntityFrameworkStores<ApplicationDbContext>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ClassroomAccess>();
+        builder.Services.AddScoped<ClassroomFeed>();
         if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
             builder.Services.AddDataProtection().PersistKeysToFileSystem(Directory.CreateDirectory(keyDirectory));

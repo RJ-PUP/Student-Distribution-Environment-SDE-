@@ -22,11 +22,61 @@
                     <button type="button" class="btn btn-outline-secondary" data-copy="join-code">Copy</button>
                 </div>
             }
-            @if (ClassroomRoles.CanManageMembers(Model.Role))
-            {
-                <a class="btn btn-primary" asp-action="Members" asp-route-id="@id">Manage members</a>
-            }
+            <div class="actions">
+                @if (isRepresentative)
+                {
+                    <a class="btn btn-primary" asp-controller="Subjects" asp-action="Create" asp-route-id="@id">Add subject</a>
+                }
+                @if (ClassroomRoles.CanManageMembers(Model.Role))
+                {
+                    <a class="btn btn-outline-secondary" asp-action="Members" asp-route-id="@id">Manage members</a>
+                }
+            </div>
         </header>
+
+        <div class="classroom-content workspace-section">
+            <aside aria-labelledby="subject-title">
+                <h2 id="subject-title">Subjects</h2>
+                @if (Model.Subjects.Count == 0)
+                {
+                    <p class="mb-0">No subjects yet.</p>
+                }
+                else
+                {
+                    <ul class="subject-list">
+                        <li><a asp-action="Details" asp-route-id="@id" aria-current="@(Model.SelectedSubject is null ? "page" : null)">All subjects</a></li>
+                        @foreach (var subject in Model.Subjects)
+                        {
+                            <li>
+                                <a asp-action="Details" asp-route-id="@id" asp-route-subjectId="@subject.SubjectID"
+                                   aria-current="@(Model.SelectedSubject?.SubjectID == subject.SubjectID ? "page" : null)">@subject.SubjectName</a>
+                                <span class="muted">(@subject.SubjectCode)</span>
+                                @if (ClassroomRoles.CanManageSubject(Model.Role, Model.UserId, subject.CreatorId))
+                                {
+                                    <a class="d-block mt-1" asp-controller="Posts" asp-action="Create" asp-route-id="@subject.SubjectID">New post<span class="visually-hidden"> in @subject.SubjectName</span></a>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </aside>
+
+            <section class="class-feed" aria-labelledby="feed-title">
+                <h2 id="feed-title">@(Model.SelectedSubject?.SubjectName ?? "Class feed")</h2>
+                @if (!string.IsNullOrEmpty(Model.SelectedSubject?.SubjectDescription))
+                {
+                    <p class="preserve-lines">@Model.SelectedSubject.SubjectDescription</p>
+                }
+                @if (Model.Feed.Count == 0)
+                {
+                    <p class="mb-0">No posts yet.</p>
+                }
+                else
+                {
+                    <partial name="_Feed" model="new FeedList(Model.Feed, ShowClassroom: false)" />
+                }
+            </section>
+        </div>
         @if (Model.Role != ClassroomRoles.Owner)
         {
             <form class="workspace-section" asp-action="Leave" asp-route-id="@id" method="post">

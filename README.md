@@ -1,6 +1,6 @@
 # Student Distribution Environment
 
-SDE is our classroom app for COMP 019. Students join a class with a code. The class owner can assign roles, remove members or transfer ownership to an admin.
+SDE is our classroom app for COMP 019. Students join with a code and see tasks, announcements and events from their classes on Home.
 
 ## Local setup
 
@@ -26,6 +26,12 @@ For local password resets, set `LocalDemo__ResetInbox` to the full path of a pri
 2. Sign in with a second account in a private window. Go to **Classrooms** and select **Join classroom**. Paste the code exactly as shown.
 3. In the first window, open **Manage members**. The second account should appear as a student.
 
+## Class posts
+
+Open a classroom, choose **Add subject**, then select **New post** under the subject. Owners and admins can post in any subject. Beadles can post in subjects they created.
+
+Home lists tasks by deadline. **Archive** hides a post for you. Your classmates can still see it. To bring it back, open **Archive** and select **Restore**.
+
 ## Tests
 
 With the app running, open a second terminal at the repository root. Use a test database since these scripts create accounts and classrooms.
@@ -33,4 +39,5 @@ With the app running, open a second terminal at the repository root. Use a test 
 ```powershell
 python tests/accounts.py http://localhost:5268
 python tests/classrooms.py http://localhost:5268
+python tests/posts.py http://localhost:5268
 ```

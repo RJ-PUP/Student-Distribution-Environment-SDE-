@@ -10,7 +10,7 @@ namespace Student_Distribution_Environment.Controllers;
 
 [Authorize]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public class ClassroomsController(ApplicationDbContext db, ClassroomAccess access, TimeProvider clock) : Controller
+public class ClassroomsController(ApplicationDbContext db, ClassroomAccess access, ClassroomFeed feed, TimeProvider clock) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -93,7 +93,7 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         return View(nameof(Join), input);
     }
 
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id, int? subjectId)
     {
         var role = await access.RoleAsync(id, UserId);
         if (role is null)
@@ -103,7 +103,17 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         }
 
         var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
-        return View(new ClassroomPage(classroom, role));
+        var subjects = await db.Subjects.Where(subject => subject.ClassID == id)
+            .OrderBy(subject => subject.SubjectName).ThenBy(subject => subject.SubjectID).ToListAsync();
+        var selected = subjects.SingleOrDefault(subject => subject.SubjectID == subjectId);
+        if (subjectId is not null && selected is null)
+            return NotFound();
+
+        var active = feed.ForUser(UserId).Where(item => item.Classroom.ClassID == id && item.ArchivedAt == null);
+        if (selected is not null)
+            active = active.Where(item => item.Subject.SubjectID == selected.SubjectID);
+        var items = await active.OrderByDescending(item => item.Post.CreatedAt).ThenByDescending(item => item.Post.PostID).ToListAsync();
+        return View(new ClassroomPage(classroom, role, UserId, subjects, items, selected));
     }
 
     public async Task<IActionResult> Members(int id)

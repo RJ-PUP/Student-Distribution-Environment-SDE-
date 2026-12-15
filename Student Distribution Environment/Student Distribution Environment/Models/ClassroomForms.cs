@@ -21,6 +21,5 @@ public class JoinClassroomForm
 }
 
 public record ClassroomRow(int Id, string Name, string? Description, string Role);
-public record ClassroomPage(Classroom Classroom, string Role);
 public record MemberRow(string UserId, string Name, string Role);
 public record MembersPage(Classroom Classroom, string Role, IReadOnlyList<MemberRow> Roster);

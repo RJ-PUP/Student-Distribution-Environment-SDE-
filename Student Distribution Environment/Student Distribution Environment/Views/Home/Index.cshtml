@@ -1,20 +1,60 @@
-@model string
+@model DashboardPage
 @{ ViewData["Title"] = "Home"; }
-<section class="sheet form-sheet">
-    <h1>Student Distribution Environment</h1>
-    @if (Model is null)
-    {
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="sheet form-sheet">
+        <h1>Student Distribution Environment</h1>
+        <p>Find class announcements, tasks and events in one place.</p>
         <div class="actions">
             <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
             <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
         </div>
-    }
-    else
-    {
-        <p>Signed in as @Model</p>
-        <div class="actions">
-            <a class="btn btn-primary" asp-controller="Classrooms" asp-action="Index">My classrooms</a>
-            <a asp-area="Identity" asp-page="/Account/Manage/Index">View profile</a>
-        </div>
-    }
-</section>
+    </section>
+}
+else
+{
+    var tasks = Model.Active.Where(item => item.Post is ClassTask)
+        .OrderBy(item => ((ClassTask)item.Post).DueAt).ThenBy(item => item.Post.PostID).ToList();
+    var updates = Model.Active.Where(item => item.Post is not ClassTask).ToList();
+
+    <section class="sheet workspace-sheet">
+        <h1>My tasks</h1>
+        @if (!string.IsNullOrWhiteSpace(Model.Name))
+        {
+            <p class="muted">Signed in as @Model.Name</p>
+        }
+
+        @if (!Model.HasClasses)
+        {
+            <p>You haven’t joined a classroom yet.</p>
+            <div class="actions">
+                <a class="btn btn-primary" asp-controller="Classrooms" asp-action="Join">Join classroom</a>
+                <a class="btn btn-outline-secondary" asp-controller="Classrooms" asp-action="Create">Create classroom</a>
+            </div>
+        }
+        else
+        {
+            @if (tasks.Count == 0)
+            {
+                <p class="mb-0">No pending tasks.</p>
+            }
+            else
+            {
+                <partial name="_Feed" model="new FeedList(tasks)" />
+            }
+
+            <section class="workspace-section">
+                <h2>Announcements and events</h2>
+                @if (updates.Count == 0)
+                {
+                    <p class="mb-0">No active announcements or events.</p>
+                }
+                else
+                {
+                    <partial name="_Feed" model="new FeedList(updates)" />
+                }
+            </section>
+        }
+    </section>
+}
