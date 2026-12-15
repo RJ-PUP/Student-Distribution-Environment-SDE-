@@ -23,3 +23,27 @@ public class ClassroomMessage
     public string Body { get; set; } = "";
     public DateTime SentAt { get; set; }
 }
+
+public class StartMessageForm
+{
+    [Required, Display(Name = "Representative")]
+    public string Recipient { get; set; } = "";
+
+    [Required, Display(Name = "Show your name")]
+    public bool? Anonymous { get; set; }
+
+    [Required, StringLength(4000), Display(Name = "Question")]
+    public string Body { get; set; } = "";
+}
+
+public class ReplyForm
+{
+    [Required, StringLength(4000), Display(Name = "Reply")]
+    public string Body { get; set; } = "";
+}
+
+public record RepresentativeOption(string Id, string Name, string Role);
+public record ThreadSummary(Guid Id, string Classroom, string OtherParticipant, DateTime LastMessageAt);
+public record MessageRow(string Author, string Body, DateTime SentAt);
+public record ThreadDetails(Guid Id, string Classroom, string OtherParticipant, bool Anonymous,
+    bool ViewerIsSender, IReadOnlyList<MessageRow> Messages);

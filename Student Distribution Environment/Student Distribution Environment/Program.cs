@@ -26,6 +26,7 @@ public class Program
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddScoped<ClassroomAccess>();
         builder.Services.AddScoped<ClassroomFeed>();
+        builder.Services.AddScoped<MessageAccess>();
         if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
             builder.Services.AddDataProtection().PersistKeysToFileSystem(Directory.CreateDirectory(keyDirectory));

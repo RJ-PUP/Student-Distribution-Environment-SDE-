@@ -32,6 +32,12 @@ Open a classroom, choose **Add subject**, then select **New post** under the sub
 
 Home lists tasks by deadline. **Archive** hides a post for you. Your classmates can still see it. To bring it back, open **Archive** and select **Restore**.
 
+## Messages
+
+Open a classroom and choose **Ask a representative**. If you send an anonymous question, the representative won’t see your name. The app keeps your account ID so you can read replies in **Messages**.
+
+Open **Notifications** to see new posts, questions and replies. You can open an item or mark it as read.
+
 ## Tests
 
 With the app running, open a second terminal at the repository root. Use a test database since these scripts create accounts and classrooms.
@@ -40,4 +46,5 @@ With the app running, open a second terminal at the repository root. Use a test 
 python tests/accounts.py http://localhost:5268
 python tests/classrooms.py http://localhost:5268
 python tests/posts.py http://localhost:5268
+python tests/messages.py http://localhost:5268
 ```

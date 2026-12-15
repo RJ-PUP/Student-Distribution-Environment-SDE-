@@ -1,0 +1,41 @@
+@model IReadOnlyList<ThreadSummary>
+@{
+    ViewData["Title"] = "Messages";
+    var classrooms = (IReadOnlyList<ClassroomRow>)ViewData["Classes"]!;
+}
+<h1>Messages</h1>
+<div class="row g-4">
+    <section class="col-lg-7">
+        <div class="sheet">
+            <h2>Conversations</h2>
+            @if (Model.Count == 0) { <p class="mb-0">No conversations yet.</p> }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                @foreach (var thread in Model)
+                {
+                    <li class="list-group-item px-0">
+                        <a class="fw-semibold" asp-action="Thread" asp-route-id="@thread.Id">@thread.OtherParticipant</a>
+                        <div class="muted">@thread.Classroom · @ClassroomTime.Display(thread.LastMessageAt, ClassroomTime.DefaultZone)</div>
+                    </li>
+                }
+                </ul>
+            }
+        </div>
+    </section>
+    <section class="col-lg-5">
+        <div class="sheet">
+            <h2>Ask a representative</h2>
+            @if (classrooms.Count == 0) { <p class="mb-0">Join a classroom to start a conversation.</p> }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var classroom in classrooms)
+                    {
+                        <li class="list-group-item px-0"><a asp-action="Start" asp-route-id="@classroom.Id">@classroom.Name</a></li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+</div>

@@ -1,0 +1,24 @@
+@model ReplyForm
+@{
+    ViewData["Title"] = "Conversation";
+    var thread = (ThreadDetails)ViewData["Thread"]!;
+}
+<p><a asp-action="Index">Messages</a></p>
+<section class="sheet form-sheet">
+    <h1>@thread.OtherParticipant</h1>
+    <p class="muted">@thread.Classroom@if (thread.Anonymous && thread.ViewerIsSender) { <span> · Your name is hidden</span> }</p>
+    <ol class="list-group list-group-flush">
+    @foreach (var message in thread.Messages)
+    {
+        <li class="list-group-item px-0">
+            <p class="mb-1"><strong>@message.Author</strong> <span class="muted">· @ClassroomTime.Display(message.SentAt, ClassroomTime.DefaultZone)</span></p>
+            <p class="preserve-lines mb-0">@message.Body</p>
+        </li>
+    }
+    </ol>
+    <form asp-action="Reply" asp-route-id="@thread.Id" method="post">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <div class="field"><label asp-for="Body"></label><textarea asp-for="Body" rows="4" class="form-control"></textarea><span asp-validation-for="Body"></span></div>
+        <button class="btn btn-primary">Send reply</button>
+    </form>
+</section>
