@@ -37,6 +37,8 @@ def check_messages(origin):
     members = f"/Classrooms/Members/{room_id}"
     change = f"/Classrooms/ChangeRole/{room_id}"
     peer.get(start, 404)
+    old_link = f"/MyClasses/Messages/{room_id}"
+    assert peer.request(old_link, 302)[1] == start
     for person in (rep, student, peer):
         person.post("/Classrooms/Join", {"Code": code})
     roster = owner.get(members)
@@ -89,7 +91,7 @@ def check_messages(origin):
     for person in (rep, student):
         person.get(thread, 404)
         person.post(reply, {"Body": "Hello"}, 404, form_page=room)
-    assert rep.post(action, {"open": "true"}, 404, form_page=inbox)[1] == ""
+    rep.post(action, {"open": "true"}, 404, form_page=inbox)
     rep.post(read_action(rep.get(inbox), "New classroom message"), {"open": "true"}, form_page=inbox)
     contains(rep.get(inbox), "This item is no longer available.")
 

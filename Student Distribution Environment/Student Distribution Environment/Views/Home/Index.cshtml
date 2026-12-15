@@ -19,7 +19,16 @@ else
     var updates = Model.Active.Where(item => item.Post is not ClassTask).ToList();
 
     <section class="sheet workspace-sheet">
-        <h1>My tasks</h1>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <h1 id="tasks" class="mb-0">My tasks</h1>
+            @if (Model.HasClasses)
+            {
+                <a class="btn btn-outline-secondary actions" asp-controller="Classrooms" asp-action="Join">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>
+                    Join classroom
+                </a>
+            }
+        </div>
         @if (!string.IsNullOrWhiteSpace(Model.Name))
         {
             <p class="muted">Signed in as @Model.Name</p>
@@ -45,7 +54,7 @@ else
             }
 
             <section class="workspace-section">
-                <h2>Announcements and events</h2>
+                <h2 id="announcements">Announcements and events</h2>
                 @if (updates.Count == 0)
                 {
                     <p class="mb-0">No active announcements or events.</p>

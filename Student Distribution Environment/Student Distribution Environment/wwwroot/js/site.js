@@ -27,3 +27,24 @@ document.querySelectorAll("[data-copy]").forEach(button => {
         }
     });
 });
+
+document.querySelectorAll("[data-search]").forEach(search => {
+    const searchInput = search.querySelector("input");
+    const emptyState = search.querySelector('[role="status"]');
+    const list = document.getElementById(search.dataset.search);
+    search.hidden = false;
+
+    function filterList() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+        for (const card of list.children) {
+            const matches = (card.textContent ?? "").toLowerCase().includes(query);
+            card.hidden = !matches;
+            if (matches) visibleCount++;
+        }
+        emptyState.hidden = query.length === 0 || visibleCount > 0;
+    }
+
+    searchInput.addEventListener("input", filterList);
+    filterList();
+});

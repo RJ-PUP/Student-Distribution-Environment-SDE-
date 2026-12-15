@@ -11,12 +11,19 @@
             @if (Model.Count == 0) { <p class="mb-0">No conversations yet.</p> }
             else
             {
-                <ul class="list-group list-group-flush">
+                <div class="mb-2" hidden data-search="conversations">
+                    <label class="visually-hidden" for="messagesSearch">Search by name or classroom</label>
+                    <input id="messagesSearch" type="search" class="form-control" placeholder="Search by name or classroom" autocomplete="off" />
+                    <p class="mt-2" role="status" hidden>No matching conversations found.</p>
+                </div>
+                <ul class="list-group list-group-flush" id="conversations">
                 @foreach (var thread in Model)
                 {
                     <li class="list-group-item px-0">
-                        <a class="fw-semibold" asp-action="Thread" asp-route-id="@thread.Id">@thread.OtherParticipant</a>
-                        <div class="muted">@thread.Classroom · @ClassroomTime.Display(thread.LastMessageAt, ClassroomTime.DefaultZone)</div>
+                        <a class="messages-contact" asp-action="Thread" asp-route-id="@thread.Id">
+                            <span><strong>@thread.OtherParticipant</strong><br />@thread.Classroom</span>
+                            <time class="muted small" datetime="@thread.LastMessageAt.ToString("o")">@ClassroomTime.Display(thread.LastMessageAt, ClassroomTime.DefaultZone)</time>
+                        </a>
                     </li>
                 }
                 </ul>

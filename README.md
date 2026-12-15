@@ -36,7 +36,7 @@ Home lists tasks by deadline. **Archive** hides a post for you. Your classmates 
 
 Open a classroom and choose **Ask a representative**. If you send an anonymous question, the representative won’t see your name. The app keeps your account ID so you can read replies in **Messages**.
 
-Open **Notifications** to see new posts, questions and replies. You can open an item or mark it as read.
+In **Notifications**, you can open announcements, questions and replies or mark them as read.
 
 ## Tests
 

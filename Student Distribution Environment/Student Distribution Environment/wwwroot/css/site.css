@@ -86,3 +86,88 @@ a, .navbar-brand { color: #244d7a; }
 .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
 .list-group-item { overflow-wrap: anywhere; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+
+.login-panel { max-width: 30rem; margin-inline: auto; }
+.welcome-panel { display: none; }
+@media (min-width: 768px) {
+    .login-panel {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        max-width: 54rem;
+    }
+    .welcome-panel {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        background: #244b7a;
+        color: white;
+        text-align: center;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .student-illustration {
+        position: relative;
+        width: 62%;
+        aspect-ratio: 312 / 391;
+        margin-block: 1.5rem;
+    }
+    .student-illustration img { position: absolute; display: block; }
+    .welcome-panel p { margin: 0 0 1.5rem; font-size: 1.45rem; line-height: 1.2; font-weight: 700; }
+}
+
+.myclasses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+}
+.myclasses-card { overflow: hidden; border-radius: 8px; background: white; }
+.myclasses-card-header { background: #244b7a; color: white; padding: 14px 16px; }
+.myclasses-card-header h2 { margin: 0; }
+.myclasses-card-header a { color: inherit; text-underline-offset: .2em; }
+.myclasses-card-header a:focus-visible { outline-color: white; }
+.myclasses-card-header p { margin: 6px 0 0; font-size: .95rem; }
+.myclasses-card-body { padding: 12px 16px; margin: 0; }
+
+.messages-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .5rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.messages-contact:hover { background: #eaf3fc; }
+.messages-contact strong { text-decoration: underline; }
+.messages-chat-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .25rem;
+    margin-bottom: 1rem;
+    max-width: 88%;
+    overflow-wrap: anywhere;
+}
+.messages-chat-row.is-own { align-items: flex-end; margin-left: auto; }
+.messages-bubble {
+    max-width: 100%;
+    padding: 12px 15px;
+    border-radius: 16px;
+    background: #edf2f7;
+    color: #243447;
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.messages-chat-row.is-received .messages-bubble {
+    border-top-left-radius: 5px;
+}
+.messages-chat-row.is-own .messages-bubble {
+    border-top-right-radius: 5px;
+    background: #244b7a;
+    color: #fff;
+}

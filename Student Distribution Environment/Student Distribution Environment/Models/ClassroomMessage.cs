@@ -44,6 +44,6 @@ public class ReplyForm
 
 public record RepresentativeOption(string Id, string Name, string Role);
 public record ThreadSummary(Guid Id, string Classroom, string OtherParticipant, DateTime LastMessageAt);
-public record MessageRow(string Author, string Body, DateTime SentAt);
+public record MessageRow(string Author, string Body, DateTime SentAt, bool IsOwnMessage);
 public record ThreadDetails(Guid Id, string Classroom, string OtherParticipant, bool Anonymous,
     bool ViewerIsSender, IReadOnlyList<MessageRow> Messages);

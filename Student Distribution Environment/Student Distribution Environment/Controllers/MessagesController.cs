@@ -136,7 +136,8 @@ public class MessagesController(ApplicationDbContext db, ClassroomAccess access,
         var rows = await db.Messages.Where(message => message.ThreadId == thread.Id).OrderBy(message => message.Id)
             .Select(message => new MessageRow(message.FromRepresentative
                 ? viewerIsSender ? representative : "You"
-                : viewerIsSender ? "You" : senderName, message.Body, message.SentAt)).ToListAsync();
+                : viewerIsSender ? "You" : senderName, message.Body, message.SentAt,
+                message.FromRepresentative != viewerIsSender)).ToListAsync();
 
         ViewData["Thread"] = new ThreadDetails(thread.Id, classroom.ClassName,
             viewerIsSender ? representative : senderName, thread.IsAnonymous, viewerIsSender, rows);

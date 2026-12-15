@@ -7,12 +7,13 @@
 <section class="sheet form-sheet">
     <h1>@thread.OtherParticipant</h1>
     <p class="muted">@thread.Classroom@if (thread.Anonymous && thread.ViewerIsSender) { <span> · Your name is hidden</span> }</p>
-    <ol class="list-group list-group-flush">
+    <ol class="list-unstyled">
     @foreach (var message in thread.Messages)
     {
-        <li class="list-group-item px-0">
-            <p class="mb-1"><strong>@message.Author</strong> <span class="muted">· @ClassroomTime.Display(message.SentAt, ClassroomTime.DefaultZone)</span></p>
-            <p class="preserve-lines mb-0">@message.Body</p>
+        <li class="messages-chat-row @(message.IsOwnMessage ? "is-own" : "is-received")">
+            <strong>@message.Author</strong>
+            <div class="messages-bubble">@message.Body</div>
+            <time class="muted small" datetime="@message.SentAt.ToString("o")">@ClassroomTime.Display(message.SentAt, ClassroomTime.DefaultZone)</time>
         </li>
     }
     </ol>

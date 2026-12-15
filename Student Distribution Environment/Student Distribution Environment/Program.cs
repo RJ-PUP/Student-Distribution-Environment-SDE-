@@ -58,6 +58,17 @@ public class Program
         app.MapStaticAssets();
         app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
         app.MapRazorPages();
+
+        // Keep links from the original Razor screens working.
+        app.MapGet("/Home/Dashboard", () => Results.LocalRedirect("/"));
+        app.MapGet("/Home/Signup", () => Results.LocalRedirect("/Identity/Account/Register"));
+        app.MapGet("/Home/ForgotPassword", () => Results.LocalRedirect("/Identity/Account/ForgotPassword"));
+        app.MapGet("/Tasks", () => Results.LocalRedirect("/#tasks"));
+        app.MapGet("/Announcement", () => Results.LocalRedirect("/#announcements"));
+        app.MapGet("/MyClasses", () => Results.LocalRedirect("/Classrooms"));
+        app.MapGet("/MyClasses/Details/{id:int}", (int id) => Results.LocalRedirect($"/Classrooms/Details/{id}"));
+        app.MapGet("/MyClasses/Members/{id:int}", (int id) => Results.LocalRedirect($"/Classrooms/Members/{id}"));
+        app.MapGet("/MyClasses/Messages/{id:int}", (int id) => Results.LocalRedirect($"/Messages/Start/{id}"));
         await app.RunAsync();
     }
 
