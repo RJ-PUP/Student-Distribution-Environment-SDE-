@@ -12,6 +12,9 @@
     else
     {
         <p>Signed in as @Model</p>
-        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Manage/Index">View profile</a>
+        <div class="actions">
+            <a class="btn btn-primary" asp-controller="Classrooms" asp-action="Index">My classrooms</a>
+            <a asp-area="Identity" asp-page="/Account/Manage/Index">View profile</a>
+        </div>
     }
 </section>

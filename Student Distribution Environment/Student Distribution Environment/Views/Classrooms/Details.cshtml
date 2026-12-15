@@ -1,0 +1,37 @@
+@model ClassroomPage
+@{
+    var id = Model.Classroom.ClassID;
+    var isRepresentative = ClassroomRoles.IsRepresentative(Model.Role);
+    ViewData["Title"] = Model.Classroom.ClassName;
+}
+
+<div class="workspace-sheet">
+    <p class="mb-2"><a asp-action="Index">All classrooms</a></p>
+    <section class="sheet">
+        <header>
+            <h1>@Model.Classroom.ClassName</h1>
+            @if (!string.IsNullOrEmpty(Model.Classroom.ClassDescription))
+            {
+                <p class="preserve-lines mb-2">@Model.Classroom.ClassDescription</p>
+            }
+            <p class="muted">@Model.Role · @Model.Classroom.TimeZoneId</p>
+            @if (isRepresentative)
+            {
+                <div class="actions mb-3">
+                    <span>Join code <code id="join-code" class="join-code">@Model.Classroom.JoinCode</code></span>
+                    <button type="button" class="btn btn-outline-secondary" data-copy="join-code">Copy</button>
+                </div>
+            }
+            @if (ClassroomRoles.CanManageMembers(Model.Role))
+            {
+                <a class="btn btn-primary" asp-action="Members" asp-route-id="@id">Manage members</a>
+            }
+        </header>
+        @if (Model.Role != ClassroomRoles.Owner)
+        {
+            <form class="workspace-section" asp-action="Leave" asp-route-id="@id" method="post">
+                <button class="btn btn-outline-danger">Leave classroom</button>
+            </form>
+        }
+    </section>
+</div>

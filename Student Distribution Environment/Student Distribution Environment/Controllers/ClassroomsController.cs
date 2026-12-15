@@ -1,0 +1,235 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Student_Distribution_Environment.Data;
+using Student_Distribution_Environment.Models;
+using Student_Distribution_Environment.Services;
+
+namespace Student_Distribution_Environment.Controllers;
+
+[Authorize]
+[ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+public class ClassroomsController(ApplicationDbContext db, ClassroomAccess access, TimeProvider clock) : Controller
+{
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+    public async Task<IActionResult> Index() => View(await (
+        from member in access.ActiveMemberships(UserId)
+        join classroom in db.Classrooms on member.ClassID equals classroom.ClassID
+        orderby classroom.ClassName, classroom.ClassID
+        select new ClassroomRow(classroom.ClassID, classroom.ClassName, classroom.ClassDescription, member.UserRole))
+        .ToListAsync());
+
+    [HttpGet]
+    public IActionResult Create() => View(new CreateClassroomForm());
+
+    [HttpPost]
+    public async Task<IActionResult> Create(CreateClassroomForm input)
+    {
+        if (ModelState.IsValid && !ClassroomTime.TryZone(input.TimeZoneId.Trim(), out _))
+            ModelState.AddModelError(nameof(input.TimeZoneId), "Enter a valid timezone, such as Asia/Manila.");
+        if (!ModelState.IsValid)
+            return View(input);
+
+        const int attempts = 5;
+        for (var attempt = 0; attempt < attempts; attempt++)
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            var classroom = new Classroom(input.Name.Trim(), input.Description?.Trim()) { TimeZoneId = input.TimeZoneId.Trim() };
+            db.Classrooms.Add(classroom);
+            try
+            {
+                await db.SaveChangesAsync();
+                db.ClassroomMembers.Add(new ClassroomMember(UserId, classroom.ClassID, ClassroomRoles.Owner));
+                await db.SaveChangesAsync();
+                await transaction.CommitAsync();
+                TempData["Status"] = "Classroom created.";
+                return RedirectToAction(nameof(Details), new { id = classroom.ClassID });
+            }
+            catch (DbUpdateException error) when (ClassroomAccess.ViolatesUniqueIndex(error, "IX_Classrooms_JoinCode"))
+            {
+                await transaction.RollbackAsync();
+                db.ChangeTracker.Clear();
+            }
+        }
+
+        ModelState.AddModelError("", "A join code could not be assigned. Try creating the classroom again.");
+        return View(input);
+    }
+
+    [HttpGet]
+    public IActionResult Join() => View(new JoinClassroomForm());
+
+    [HttpPost]
+    public async Task<IActionResult> Join(JoinClassroomForm input)
+    {
+        if (!ModelState.IsValid)
+            return View(input);
+
+        var id = await db.Classrooms.Where(c => c.JoinCode == input.Code.Trim() && c.DeletedAt == null)
+            .Select(c => (int?)c.ClassID).SingleOrDefaultAsync();
+        if (id is null)
+            return InvalidCode(input);
+
+        await using var transaction = await access.LockAsync(id.Value);
+        if (!await db.Classrooms.AnyAsync(c => c.ClassID == id && c.DeletedAt == null))
+            return InvalidCode(input);
+
+        if (await db.ClassroomMembers.FindAsync(UserId, id.Value) is null)
+        {
+            db.ClassroomMembers.Add(new ClassroomMember(UserId, id.Value, ClassroomRoles.Student));
+            await db.SaveChangesAsync();
+            TempData["Status"] = "You joined the classroom.";
+        }
+
+        await transaction.CommitAsync();
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private IActionResult InvalidCode(JoinClassroomForm input)
+    {
+        ModelState.AddModelError(nameof(input.Code), "That code could not be found. Check the characters and try again.");
+        return View(nameof(Join), input);
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var role = await access.RoleAsync(id, UserId);
+        if (role is null)
+        {
+            TempData["Status"] = "That classroom is unavailable.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+        return View(new ClassroomPage(classroom, role));
+    }
+
+    public async Task<IActionResult> Members(int id)
+    {
+        var role = await access.RoleAsync(id, UserId);
+        if (!ClassroomRoles.CanManageMembers(role))
+            return NotFound();
+
+        var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+        var entries = await (from member in db.ClassroomMembers
+            join user in db.Users on member.UserID equals user.Id
+            where member.ClassID == id
+            orderby member.JoinedAt, user.Id
+            select new { User = user, member.UserRole }).ToListAsync();
+        return View(new MembersPage(classroom, role!, entries
+            .Select(row => new MemberRow(row.User.Id, row.User.FullName, row.UserRole)).ToList()));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> ChangeRole(int id, string memberId, string role)
+    {
+        await using var transaction = await access.LockAsync(id);
+        var actor = await access.RoleAsync(id, UserId);
+        var member = await db.ClassroomMembers.FindAsync(memberId, id);
+        if (member is null || memberId == UserId || !ClassroomRoles.CanManageMember(actor, member.UserRole))
+            return NotFound();
+
+        if (!(role is ClassroomRoles.Student or ClassroomRoles.Beadle or ClassroomRoles.Admin)
+            || actor != ClassroomRoles.Owner && role != ClassroomRoles.Student)
+            return BadRequest("This role assignment is unavailable.");
+
+        member.UserRole = role;
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "Member role updated.";
+        return RedirectToAction(nameof(Members), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RemoveMember(int id, string memberId)
+    {
+        await using var transaction = await access.LockAsync(id);
+        var actor = await access.RoleAsync(id, UserId);
+        var member = await db.ClassroomMembers.FindAsync(memberId, id);
+        if (member is null || memberId == UserId || !ClassroomRoles.CanManageMember(actor, member.UserRole))
+            return NotFound();
+
+        db.ClassroomMembers.Remove(member);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "Member removed.";
+        return RedirectToAction(nameof(Members), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Leave(int id)
+    {
+        await using var transaction = await access.LockAsync(id);
+        var role = await access.RoleAsync(id, UserId);
+        if (role is null)
+            return NotFound();
+        if (role == ClassroomRoles.Owner)
+        {
+            TempData["Status"] = "Transfer ownership before leaving this classroom.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var member = await db.ClassroomMembers.FindAsync(UserId, id);
+        db.ClassroomMembers.Remove(member!);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "You left the classroom.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Transfer(int id, string memberId)
+    {
+        await using var transaction = await access.LockAsync(id);
+        if (await access.RoleAsync(id, UserId) != ClassroomRoles.Owner)
+            return NotFound();
+
+        var incoming = await db.ClassroomMembers.FindAsync(memberId, id);
+        if (incoming?.UserRole != ClassroomRoles.Admin)
+        {
+            TempData["Status"] = "Choose a current Admin to receive ownership.";
+            return RedirectToAction(nameof(Members), new { id });
+        }
+
+        var outgoing = (await db.ClassroomMembers.FindAsync(UserId, id))!;
+        outgoing.UserRole = ClassroomRoles.Admin;
+        await db.SaveChangesAsync();
+        incoming.UserRole = ClassroomRoles.Owner;
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "Ownership transferred.";
+        return RedirectToAction(nameof(Members), new { id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int id)
+    {
+        if (!ClassroomRoles.CanManageMembers(await access.RoleAsync(id, UserId)))
+            return NotFound();
+
+        return View(await db.Classrooms.SingleAsync(c => c.ClassID == id));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id, bool confirmed)
+    {
+        await using var transaction = await access.LockAsync(id);
+        if (!ClassroomRoles.CanManageMembers(await access.RoleAsync(id, UserId)))
+            return NotFound();
+
+        var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+        if (!confirmed)
+        {
+            ModelState.AddModelError("", "Confirm that you want to delete the classroom.");
+            return View(classroom);
+        }
+
+        classroom.DeletedAt = clock.GetUtcNow().UtcDateTime;
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "Classroom deleted.";
+        return RedirectToAction(nameof(Index));
+    }
+}

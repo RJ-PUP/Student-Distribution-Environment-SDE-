@@ -4,13 +4,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Student_Distribution_Environment.Data;
 using Student_Distribution_Environment.Models;
+using Student_Distribution_Environment.Services;
 using Npgsql;
 
 namespace Student_Distribution_Environment;
 
 public class Program
 {
-    public static async System.Threading.Tasks.Task Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddControllersWithViews(options =>
@@ -22,6 +23,8 @@ public class Program
         builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
             .AddEntityFrameworkStores<ApplicationDbContext>();
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddScoped<ClassroomAccess>();
         if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
             builder.Services.AddDataProtection().PersistKeysToFileSystem(Directory.CreateDirectory(keyDirectory));

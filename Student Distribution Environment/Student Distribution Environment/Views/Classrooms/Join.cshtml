@@ -1,0 +1,15 @@
+@model JoinClassroomForm
+@{ ViewData["Title"] = "Join classroom"; }
+<section class="sheet form-sheet narrow">
+    <h1>Join classroom</h1>
+    <form asp-action="Join" method="post">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <div class="field">
+            <label asp-for="Code"></label>
+            <input asp-for="Code" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="code-help" />
+            <div id="code-help" class="form-text">Use the same capital letters and symbols as the original code.</div>
+            <span asp-validation-for="Code"></span>
+        </div>
+        <div class="actions"><button class="btn btn-primary">Join classroom</button><a asp-action="Index">Cancel</a></div>
+    </form>
+</section>

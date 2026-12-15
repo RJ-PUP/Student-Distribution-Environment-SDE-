@@ -1,26 +1,36 @@
 # Student Distribution Environment
 
-## Account update · 2026-12-14
+SDE is our classroom app for COMP 019. Students join a class with a code. The class owner can assign roles, remove members or transfer ownership to an admin.
 
-This irvin checkpoint adds sign-up, sign-in, sign-out, profile editing and local password recovery to the existing .NET 10 solution. It includes the earlier classroom and membership migrations. Classroom screens, posts, messages and reminders are separate updates.
+## Local setup
 
-The home page uses MVC. The account forms use ASP.NET Core Identity Razor Pages. Both render .cshtml on the server and use the same ApplicationUser and PostgreSQL database. Sign in with your email. The student number stays on the profile. First and last name are required. Middle name and course can be blank.
+Install the .NET 10 SDK and PostgreSQL. Create a database named `sde_unofficial` on `localhost`. Your PostgreSQL account needs permission to create tables in it.
 
-## Try the checkpoint
-
-1. Open the existing solution in Visual Studio with .NET 10. Build the web project. Use a fresh local PostgreSQL database whose name starts with `sde_unofficial`. Do not use a shared database for this demo.
-2. In PowerShell 7, start from the repository root. Use a private connection value for this terminal only. The migration command accepts a loopback host in Development. Give the account permission to initialize the selected database.
-3. Set an optional, private reset inbox outside the repository and web root. It holds local test links. Unset it to disable reset delivery. This checkpoint does not send email.
+Open PowerShell 7 in the repository root and run these commands. Paste your PostgreSQL connection string when prompted.
 
 ```powershell
-Set-Location -LiteralPath '.\Student Distribution Environment\Student Distribution Environment'
-$env:ASPNETCORE_ENVIRONMENT = 'Development'
-$env:ConnectionStrings__DefaultConnection = Read-Host 'Local PostgreSQL connection' -MaskInput
-$env:LocalDemo__ResetInbox = Read-Host 'Absolute private demo inbox path, or leave blank'
+Set-Location "Student Distribution Environment/Student Distribution Environment"
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:ConnectionStrings__DefaultConnection = Read-Host "Connection string" -MaskInput
 dotnet run --no-launch-profile -- --sde-action=migrate
 dotnet run --launch-profile http
 ```
 
-Open http://localhost:5268, create a fictional account, sign in and open Profile. Save an edit and check that it survives signing out and back in. To test reset, request a link and open its relative path on the same local site. Discard test links after use.
+Open [localhost:5268](http://localhost:5268), create an account and sign in with your email.
 
-From a second terminal at the repository root, run `python tests/accounts.py http://127.0.0.1:5268` with a disposable local database. To include reset and single-use link checks, pass `--inbox` followed by the same absolute private folder path. The test creates fictional accounts and leaves them in that test database.
+For local password resets, set `LocalDemo__ResetInbox` to the full path of a private folder outside the project before starting the app. Reset links go to that folder.
+
+## Classrooms
+
+1. Open **Classrooms**, select **Create classroom** and copy the join code.
+2. Sign in with a second account in a private window. Go to **Classrooms** and select **Join classroom**. Paste the code exactly as shown.
+3. In the first window, open **Manage members**. The second account should appear as a student.
+
+## Tests
+
+With the app running, open a second terminal at the repository root. Use a test database since these scripts create accounts and classrooms.
+
+```powershell
+python tests/accounts.py http://localhost:5268
+python tests/classrooms.py http://localhost:5268
+```

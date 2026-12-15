@@ -1,0 +1,22 @@
+@model CreateClassroomForm
+@{ ViewData["Title"] = "Create classroom"; }
+<section class="sheet form-sheet">
+    <h1>Create classroom</h1>
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <div class="field">
+            <label asp-for="Name"></label><input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Description"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea>
+            <span asp-validation-for="Description"></span>
+        </div>
+        <div class="field">
+            <label asp-for="TimeZoneId"></label><input asp-for="TimeZoneId" class="form-control" aria-describedby="timezone-help" />
+            <div id="timezone-help" class="form-text">For classes in the Philippines, use Asia/Manila.</div>
+            <span asp-validation-for="TimeZoneId"></span>
+        </div>
+        <div class="actions"><button class="btn btn-primary">Create classroom</button><a asp-action="Index">Cancel</a></div>
+    </form>
+</section>

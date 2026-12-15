@@ -1,4 +1,4 @@
-"""Run the SDE acceptance flow against a disposable loopback demo, using Python's standard library."""
+"""Check sign-up, sign-in, profile changes and password resets."""
 
 import argparse
 import html
@@ -167,8 +167,7 @@ def identity_checks(origin, tag, inbox):
         browser.login(subject, password=other["password"])
         contains(browser.get(profile), "BS Computer Science")
 
-    print("PASS A: registration, sign-in, POST sign-out, private profile, editing and persistence"
-          + (", local reset and token reuse denial" if inbox is not None else ""), flush=True)
+    print("Account tests passed.")
 
 
 def main():
@@ -179,8 +178,10 @@ def main():
     origin = args.origin.rstrip("/")
     url = urlsplit(origin)
     if url.scheme != "http" or url.hostname not in {"localhost", "127.0.0.1", "::1"}:
-        parser.error("Use an HTTP loopback instance with a disposable verification database.")
+        parser.error("Run against a local test database.")
     tag = secrets.token_hex(4)
     identity_checks(origin, tag, args.inbox)
+
+
 if __name__ == "__main__":
     main()

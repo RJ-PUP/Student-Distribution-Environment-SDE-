@@ -1,0 +1,71 @@
+@model MembersPage
+@{
+    ViewData["Title"] = "Manage members";
+    var id = Model.Classroom.ClassID;
+    var yourId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var admins = Model.Roster.Where(member => member.Role == ClassroomRoles.Admin).ToList();
+}
+<p><a asp-action="Details" asp-route-id="@id">@Model.Classroom.ClassName</a></p>
+<section class="sheet mb-4">
+    <h1>Manage members</h1>
+    <ul class="list-group list-group-flush">
+    @foreach (var member in Model.Roster)
+    {
+        <li class="list-group-item px-0">
+            <p class="mb-2"><strong>@member.Name</strong> <span class="muted">· @member.Role</span></p>
+            @if (member.UserId != yourId && ClassroomRoles.CanManageMember(Model.Role, member.Role))
+            {
+                <div class="actions">
+                    @if (Model.Role == ClassroomRoles.Owner || member.Role == ClassroomRoles.Beadle)
+                    {
+                        <form class="actions" asp-action="ChangeRole" asp-route-id="@id" method="post">
+                            <input type="hidden" name="memberId" value="@member.UserId" />
+                            <label class="visually-hidden" for="role-@member.UserId">Role for @member.Name</label>
+                            <select class="form-select w-auto" id="role-@member.UserId" name="role">
+                                <option selected="@(member.Role == ClassroomRoles.Student)" value="Student">Student</option>
+                                @if (Model.Role == ClassroomRoles.Owner)
+                                {
+                                    <option selected="@(member.Role == ClassroomRoles.Beadle)" value="Beadle">Beadle</option>
+                                    <option selected="@(member.Role == ClassroomRoles.Admin)" value="Admin">Admin</option>
+                                }
+                            </select>
+                            <button class="btn btn-outline-secondary">Save role</button>
+                        </form>
+                    }
+                    <form asp-action="RemoveMember" asp-route-id="@id" method="post">
+                        <input type="hidden" name="memberId" value="@member.UserId" />
+                        <button class="btn btn-outline-danger">Remove member<span class="visually-hidden"> @member.Name</span></button>
+                    </form>
+                </div>
+            }
+        </li>
+    }
+    </ul>
+</section>
+@if (Model.Role == ClassroomRoles.Owner)
+{
+    <section class="sheet mb-4">
+        <h2>Transfer ownership</h2>
+        @if (admins.Count == 0)
+        {
+            <p class="mb-0">Assign an Admin before transferring ownership.</p>
+        }
+        else
+        {
+            <p>The selected Admin becomes Owner. You become an Admin.</p>
+            <form asp-action="Transfer" asp-route-id="@id" method="post">
+                <div class="field">
+                    <label for="next-owner">New Owner</label>
+                    <select class="form-select" id="next-owner" name="memberId" required>
+                        <option value="">Choose an Admin</option>
+                        @foreach (var admin in admins) { <option value="@admin.UserId">@admin.Name</option> }
+                    </select>
+                </div>
+                <button class="btn btn-outline-secondary">Transfer ownership</button>
+            </form>
+        }
+    </section>
+}
+<section class="sheet">
+    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@id">Delete classroom</a>
+</section>
