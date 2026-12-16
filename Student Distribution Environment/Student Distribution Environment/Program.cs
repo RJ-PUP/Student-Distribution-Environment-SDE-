@@ -27,6 +27,8 @@ public class Program
         builder.Services.AddScoped<ClassroomAccess>();
         builder.Services.AddScoped<ClassroomFeed>();
         builder.Services.AddScoped<MessageAccess>();
+        builder.Services.AddScoped<ReminderService>();
+
         if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
             builder.Services.AddDataProtection().PersistKeysToFileSystem(Directory.CreateDirectory(keyDirectory));
@@ -39,9 +41,19 @@ public class Program
                 throw new InvalidOperationException("Demo commands require Development and a loopback sde_unofficial database.");
 
             await using var scope = app.Services.CreateAsyncScope();
-            if (action != "migrate")
-                throw new InvalidOperationException("Choose migrate.");
-            await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+            switch (action)
+            {
+                case "migrate":
+                    await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+                    break;
+                case "reminders":
+                    var count = await scope.ServiceProvider.GetRequiredService<ReminderService>().CheckAsync();
+                    Console.WriteLine($"{count} reminder(s) created.");
+                    break;
+                default:
+                    throw new InvalidOperationException("Choose migrate or reminders.");
+            }
+
             return;
         }
 

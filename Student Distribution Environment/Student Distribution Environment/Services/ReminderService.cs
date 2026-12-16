@@ -1,0 +1,70 @@
+using Microsoft.EntityFrameworkCore;
+using Student_Distribution_Environment.Data;
+using Student_Distribution_Environment.Models;
+
+namespace Student_Distribution_Environment.Services;
+
+public class ReminderService(ApplicationDbContext db, ClassroomAccess access, TimeProvider clock)
+{
+    public async Task<int> CheckAsync(DateTimeOffset? checkTime = null, CancellationToken cancellationToken = default)
+    {
+        var now = (checkTime ?? clock.GetUtcNow()).UtcDateTime;
+        var classes = await db.Classrooms.Where(classroom => classroom.DeletedAt == null)
+            .Select(classroom => classroom.ClassID).ToListAsync(cancellationToken);
+        var count = 0;
+
+        foreach (var id in classes)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await using var transaction = await access.LockAsync(id);
+            var classroom = await db.Classrooms.AsNoTracking().SingleOrDefaultAsync(
+                entry => entry.ClassID == id && entry.DeletedAt == null, cancellationToken);
+            if (classroom is null)
+                continue;
+
+            var dueCandidates = await (
+                from task in db.Posts.OfType<ClassTask>()
+                join subject in db.Subjects on task.SubjectID equals subject.SubjectID
+                where subject.ClassID == id && task.RemovedAt == null && task.DueAt < now.AddDays(2)
+                select new { task.PostID, task.DueAt }).ToListAsync(cancellationToken);
+            var zone = classroom.TimeZoneId;
+            var slot = DateOnly.FromDateTime(ClassroomTime.Local(now, zone));
+            var recipients = await db.ClassroomMembers.Where(member => member.ClassID == id)
+                .Select(member => member.UserID).ToListAsync(cancellationToken);
+            var archived = (await (
+                from status in db.PostStatuses
+                join task in db.Posts.OfType<ClassTask>() on status.PostID equals task.PostID
+                join subject in db.Subjects on task.SubjectID equals subject.SubjectID
+                where subject.ClassID == id && status.IsArchived
+                select new { status.UserId, status.PostID }).ToListAsync(cancellationToken))
+                .Select(row => (row.UserId, row.PostID)).ToHashSet();
+            var sent = (await db.Notifications.Where(item => item.ClassId == id && item.ReminderSlot == slot)
+                .Select(item => new { item.RecipientId, item.PostId, item.Summary }).ToListAsync(cancellationToken))
+                .Select(item => (item.RecipientId, item.PostId, item.Summary)).ToHashSet();
+
+            foreach (var task in dueCandidates)
+            {
+                var kind = ClassroomTime.ReminderKind(task.DueAt, now, zone);
+                if (kind is null)
+                    continue;
+
+                foreach (var recipient in recipients)
+                {
+                    if (archived.Contains((recipient, task.PostID)) || sent.Contains((recipient, task.PostID, kind)))
+                        continue;
+
+                    var notice = Notification.ForPost(recipient, id, task.PostID, kind, now);
+                    notice.ReminderSlot = slot;
+                    db.Notifications.Add(notice);
+                    count++;
+                }
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            db.ChangeTracker.Clear();
+        }
+
+        return count;
+    }
+}

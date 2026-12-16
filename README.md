@@ -38,6 +38,16 @@ Open a classroom and choose **Ask a representative**. If you send an anonymous q
 
 In **Notifications**, you can open announcements, questions and replies or mark them as read.
 
+## Task reminders
+
+Stop the app and run this in the same PowerShell window to check for tasks due today or overdue.
+
+```powershell
+dotnet run --no-launch-profile -- --sde-action=reminders
+```
+
+Start the app again and open **Notifications**. Archived tasks are skipped. Running the check twice on the same day won’t repeat the same reminder.
+
 ## Tests
 
 With the app running, open a second terminal at the repository root. Use a test database since these scripts create accounts and classrooms.
