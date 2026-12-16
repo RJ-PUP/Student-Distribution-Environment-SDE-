@@ -68,3 +68,24 @@ public class ReminderService(ApplicationDbContext db, ClassroomAccess access, Ti
         return count;
     }
 }
+
+public class ReminderWorker(IServiceScopeFactory scopes, ILogger<ReminderWorker> logger, TimeProvider clock) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5), clock);
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            try
+            {
+                await using var scope = scopes.CreateAsyncScope();
+                await scope.ServiceProvider.GetRequiredService<ReminderService>().CheckAsync(cancellationToken: stoppingToken);
+            }
+            catch (Exception error) when (!stoppingToken.IsCancellationRequested)
+            {
+                logger.LogWarning("The reminder check could not finish ({ErrorType}). It will retry next interval.",
+                    error.GetType().Name);
+            }
+        }
+    }
+}

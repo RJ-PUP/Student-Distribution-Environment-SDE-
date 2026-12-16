@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +29,11 @@ public class Program
         builder.Services.AddScoped<ClassroomFeed>();
         builder.Services.AddScoped<MessageAccess>();
         builder.Services.AddScoped<ReminderService>();
+        if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue("LocalDemo:AutomaticReminders", true)
+            && IsDemoDatabase(connectionString))
+        {
+            builder.Services.AddHostedService<ReminderWorker>();
+        }
 
         if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
@@ -47,7 +53,10 @@ public class Program
                     await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
                     break;
                 case "reminders":
-                    var count = await scope.ServiceProvider.GetRequiredService<ReminderService>().CheckAsync();
+                    var at = app.Configuration["sde-at"];
+                    var instant = at is null ? (DateTimeOffset?)null :
+                        DateTimeOffset.Parse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+                    var count = await scope.ServiceProvider.GetRequiredService<ReminderService>().CheckAsync(instant);
                     Console.WriteLine($"{count} reminder(s) created.");
                     break;
                 default:

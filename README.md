@@ -40,13 +40,15 @@ In **Notifications**, you can open announcements, questions and replies or mark 
 
 ## Task reminders
 
-Stop the app and run this in the same PowerShell window to check for tasks due today or overdue.
+While the local app is running, it checks for tasks due today or overdue every five minutes. Open **Notifications** to see them. Archiving a task stops your reminders for it.
+
+To check right away, stop the app and run this in the same PowerShell window.
 
 ```powershell
 dotnet run --no-launch-profile -- --sde-action=reminders
 ```
 
-Start the app again and open **Notifications**. Archived tasks are skipped. Running the check twice on the same day won’t repeat the same reminder.
+Restart the app to see the results. Each task can send one **Due today** and one **Overdue** reminder per day in the classroom’s time zone. To turn off automatic checks, set `$env:LocalDemo__AutomaticReminders = "false"` before starting the app.
 
 ## Tests
 
@@ -57,4 +59,12 @@ python tests/accounts.py http://localhost:5268
 python tests/classrooms.py http://localhost:5268
 python tests/posts.py http://localhost:5268
 python tests/messages.py http://localhost:5268
+```
+
+For the reminder test, use a disposable database. The test changes the time used for each check and can create reminders for every class in that database. In the second terminal, use the same connection string as the running app.
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+$env:ConnectionStrings__DefaultConnection = Read-Host "Test connection string" -MaskInput
+python tests/reminders.py http://localhost:5268
 ```
