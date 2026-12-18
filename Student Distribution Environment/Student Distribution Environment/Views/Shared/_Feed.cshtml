@@ -1,0 +1,42 @@
+@model FeedList
+@inject TimeProvider Clock
+
+<ul class="post-list">
+@foreach (var item in Model.Items)
+{
+    var task = item.Post as ClassTask;
+    var zone = item.Classroom.TimeZoneId;
+    var status = task is null ? null : ClassroomTime.ReminderKind(task.DueAt, Clock.GetUtcNow().UtcDateTime, zone);
+    <li class="post-row">
+        <div>
+            <a class="post-title" asp-controller="Posts" asp-action="Details" asp-route-id="@item.Post.PostID">@item.Post.PostTitle</a>
+            <div class="muted">
+                @if (Model.ShowClassroom)
+                {
+                    <span>@item.Classroom.ClassName · </span>
+                }
+                @item.Subject.SubjectName · @item.Post.Kind
+            </div>
+            @if (task is not null)
+            {
+                <div>
+                    Due <time datetime="@task.DueAt.ToString("O")">@ClassroomTime.Display(task.DueAt, zone)</time>
+                    @if (status is not null)
+                    {
+                        <strong>· @status</strong>
+                    }
+                </div>
+            }
+            @if (Model.Archived && item.ArchivedAt is DateTime archivedAt)
+            {
+                <div class="muted">Archived <time datetime="@archivedAt.ToString("O")">@ClassroomTime.Display(archivedAt, zone)</time></div>
+            }
+        </div>
+        <form asp-controller="Posts" asp-action="SetArchive" asp-route-id="@item.Post.PostID" method="post">
+            <input type="hidden" name="archive" value="@(!Model.Archived ? "true" : "false")" />
+            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+            <button class="btn btn-outline-secondary">@(Model.Archived ? "Restore" : "Archive")<span class="visually-hidden"> @item.Post.PostTitle</span></button>
+        </form>
+    </li>
+}
+</ul>

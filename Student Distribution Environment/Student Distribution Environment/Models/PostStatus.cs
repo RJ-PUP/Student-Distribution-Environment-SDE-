@@ -1,39 +1,21 @@
-﻿namespace Student_Distribution_Environment.Models
+using System.ComponentModel.DataAnnotations;
+
+namespace Student_Distribution_Environment.Models;
+
+public class PostStatus
 {
-    public class PostStatus
+    [Required]
+    public string UserId { get; set; } = "";
+    public int PostID { get; set; }
+    public bool IsArchived { get; private set; }
+    public DateTime? ArchivedAt { get; private set; }
+
+    public void SetArchived(bool archive, DateTime now)
     {
-        private string _studentID;
-        private int _postID;
-        private bool _isArchived;
-        private DateTime? _archiveTime;
+        if (IsArchived == archive)
+            return;
 
-        public PostStatus(string studentID, int postID)
-        {
-            _studentID = studentID;
-            _postID = postID;
-            _isArchived = false;
-            _archiveTime = null;
-        }
-
-        public bool GetPostStatus()
-        {
-            return _isArchived;
-        }
-        public void SetPostStatus(bool isArchived)
-        {
-            _isArchived = isArchived;
-            if (isArchived == true)
-            {
-                _archiveTime = DateTime.UtcNow;
-            }
-            else
-            {
-                _archiveTime = null;
-            }
-        }
-        public bool IsArchived {  get { return _isArchived; } set { _isArchived = value;
-                if (value == true) { _archiveTime = DateTime.UtcNow; }
-                else { _archiveTime = null; }}
-        }
+        IsArchived = archive;
+        ArchivedAt = archive ? now : null;
     }
 }

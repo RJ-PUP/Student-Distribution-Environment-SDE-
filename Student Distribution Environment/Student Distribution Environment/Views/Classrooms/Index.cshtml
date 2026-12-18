@@ -1,0 +1,36 @@
+@model IReadOnlyList<ClassroomRow>
+@{ ViewData["Title"] = "Classrooms"; }
+
+<div class="d-flex flex-wrap gap-3 justify-content-between align-items-start mb-3">
+    <h1>Classrooms</h1>
+    <div class="actions">
+        <a class="btn btn-primary" asp-action="Join">Join classroom</a>
+        <a class="btn btn-outline-secondary" asp-action="Create">Create classroom</a>
+    </div>
+</div>
+@if (Model.Count == 0)
+{
+    <p class="sheet">You haven’t joined a classroom yet.</p>
+}
+else
+{
+    <div data-search="classList">
+        <p class="mt-2" role="status" hidden>No matching classrooms found.</p>
+    </div>
+    <div class="myclasses-grid" id="classList">
+        @foreach (var classroom in Model)
+        {
+            <article class="myclasses-card">
+                <div class="myclasses-card-header">
+                    <h2><a asp-action="Details" asp-route-id="@classroom.Id">@classroom.Name</a></h2>
+                    <p>@classroom.Role</p>
+                </div>
+                @if (!string.IsNullOrEmpty(classroom.Description))
+                {
+                    <p class="myclasses-card-body preserve-lines">@classroom.Description</p>
+                }
+                <a class="btn btn-primary m-3 mt-auto" asp-action="Details" asp-route-id="@classroom.Id">View classroom →</a>
+            </article>
+        }
+    </div>
+}

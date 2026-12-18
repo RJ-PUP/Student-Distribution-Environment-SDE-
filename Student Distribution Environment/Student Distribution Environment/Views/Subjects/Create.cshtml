@@ -1,0 +1,12 @@
+@model SubjectForm
+@{ ViewData["Title"] = "Add subject"; }
+<section class="sheet form-sheet">
+    <h1>Add subject</h1>
+    <form asp-action="Create" asp-route-id="@ViewData["ClassId"]" method="post">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <div class="field"><label asp-for="Name"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name"></span></div>
+        <div class="field"><label asp-for="Code"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code"></span></div>
+        <div class="field"><label asp-for="Description"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description"></span></div>
+        <div class="actions"><button class="btn btn-primary">Add subject</button><a asp-controller="Classrooms" asp-action="Details" asp-route-id="@ViewData["ClassId"]">Cancel</a></div>
+    </form>
+</section>

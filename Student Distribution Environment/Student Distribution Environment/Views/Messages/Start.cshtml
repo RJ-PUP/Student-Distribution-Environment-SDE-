@@ -1,0 +1,38 @@
+@model StartMessageForm
+@{
+    ViewData["Title"] = "Ask a representative";
+    var classroom = (Classroom)ViewData["Classroom"]!;
+    var recipients = (IReadOnlyList<RepresentativeOption>)ViewData["Recipients"]!;
+}
+<section class="sheet form-sheet">
+    <h1>Ask a representative</h1>
+    <p class="muted">@classroom.ClassName</p>
+    @if (recipients.Count == 0)
+    {
+        <p>No other representatives are available in this classroom.</p>
+        <a asp-action="Index">Back to messages</a>
+    }
+    else
+    {
+        <form asp-action="Start" asp-route-id="@classroom.ClassID" method="post">
+            <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+            <div class="field">
+                <label asp-for="Recipient"></label>
+                <select asp-for="Recipient" class="form-select">
+                    <option value="">Choose a representative</option>
+                    @foreach (var person in recipients) { <option value="@person.Id">@person.Name (@person.Role)</option> }
+                </select>
+                <span asp-validation-for="Recipient"></span>
+            </div>
+            <fieldset class="field">
+                <legend class="fs-6 fw-semibold mb-2">Name visibility</legend>
+                <div class="form-check"><input asp-for="Anonymous" type="radio" value="false" id="identified" class="form-check-input" /><label for="identified" class="form-check-label">Show my name</label></div>
+                <div class="form-check"><input asp-for="Anonymous" type="radio" value="true" id="anonymous" class="form-check-input" /><label for="anonymous" class="form-check-label">Send anonymously</label></div>
+                <p class="muted my-2">Anonymous mode hides your name from the representative and stays on for the whole conversation. Leave identifying details out of what you write.</p>
+                <span asp-validation-for="Anonymous"></span>
+            </fieldset>
+            <div class="field"><label asp-for="Body"></label><textarea asp-for="Body" rows="5" class="form-control"></textarea><span asp-validation-for="Body"></span></div>
+            <div class="actions"><button class="btn btn-primary">Send question</button><a asp-action="Index">Cancel</a></div>
+        </form>
+    }
+</section>

@@ -1,0 +1,54 @@
+@model PostForm
+@{
+    var subject = (Subject)ViewData["Subject"]!;
+    var classroom = (Classroom)ViewData["Classroom"]!;
+    var postId = ViewData["PostId"] as int?;
+    ViewData["Title"] = postId is null ? "New post" : "Edit post";
+}
+<section class="sheet form-sheet">
+    <h1>@ViewData["Title"]</h1>
+    <p class="muted">@subject.SubjectName · @classroom.ClassName</p>
+    <form asp-action="@(postId is null ? "Create" : "Edit")" asp-route-id="@(postId ?? subject.SubjectID)" method="post">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        @if (postId is null)
+        {
+            <div class="field">
+                <label asp-for="Kind"></label>
+                <select asp-for="Kind" asp-items="Html.GetEnumSelectList<PostKind>()" data-post-kind class="form-select"></select>
+                <span asp-validation-for="Kind"></span>
+            </div>
+        }
+        else
+        {
+            <p><strong>Post kind</strong> @Model.Kind</p>
+        }
+        <div class="field"><label asp-for="Title"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title"></span></div>
+        <div class="field"><label asp-for="Content"></label><textarea asp-for="Content" rows="5" class="form-control"></textarea><span asp-validation-for="Content"></span></div>
+        <p class="muted" data-post-date-hint>Times use @classroom.TimeZoneId.</p>
+        @if (postId is null || Model.Kind == PostKind.Announcement)
+        {
+            <div data-post-fields="@((int)PostKind.Announcement)">
+            <div class="field"><label asp-for="Until"></label><input asp-for="Until" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Until"></span></div>
+            </div>
+        }
+        @if (postId is null || Model.Kind == PostKind.Task)
+        {
+            <div data-post-fields="@((int)PostKind.Task)">
+            <div class="field"><label asp-for="Due"></label><input asp-for="Due" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Due"></span></div>
+            </div>
+        }
+        @if (postId is null || Model.Kind == PostKind.Event)
+        {
+            <div data-post-fields="@((int)PostKind.Event)">
+            <div class="field"><label asp-for="Starts"></label><input asp-for="Starts" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Starts"></span></div>
+            <div class="field"><label asp-for="Ends"></label><input asp-for="Ends" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Ends"></span></div>
+                <div class="field"><label asp-for="Location"></label><input asp-for="Location" class="form-control" /><span asp-validation-for="Location"></span></div>
+            </div>
+        }
+        <div class="actions">
+            <button class="btn btn-primary">@(postId is null ? "Publish now" : "Save changes")</button>
+            @if (postId is int id) { <a asp-action="Details" asp-route-id="@id">Cancel</a> }
+            else { <a asp-controller="Classrooms" asp-action="Details" asp-route-id="@classroom.ClassID" asp-route-subjectId="@subject.SubjectID">Cancel</a> }
+        </div>
+    </form>
+</section>
