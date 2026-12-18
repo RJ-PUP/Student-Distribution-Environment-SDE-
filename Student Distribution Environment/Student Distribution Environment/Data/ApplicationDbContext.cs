@@ -4,7 +4,7 @@ using Student_Distribution_Environment.Models;
 
 namespace Student_Distribution_Environment.Data;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityUserContext<ApplicationUser>(options)
 {
     public DbSet<Classroom> Classrooms => Set<Classroom>();
     public DbSet<ClassroomMember> ClassroomMembers => Set<ClassroomMember>();
@@ -28,9 +28,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         memberships.HasOne<ApplicationUser>().WithMany().HasForeignKey(member => member.UserID).OnDelete(DeleteBehavior.Restrict);
         memberships.HasIndex(member => member.ClassID);
         memberships.HasIndex(member => member.ClassID, "IX_ClassroomMembers_OneOwner")
-            .IsUnique().HasFilter(""" "UserRole" = 'Owner' """);
+            .IsUnique().HasFilter(""" [UserRole] = N'Owner' """);
         memberships.ToTable(table => table.HasCheckConstraint("CK_ClassroomMembers_AllowedRole",
-            """ "UserRole" IN ('Owner', 'Admin', 'Beadle', 'Student') """));
+            """ [UserRole] IN (N'Owner', N'Admin', N'Beadle', N'Student') """));
 
         var subjects = builder.Entity<Subject>();
         subjects.HasOne<Classroom>().WithMany().HasForeignKey(subject => subject.ClassID).OnDelete(DeleteBehavior.Restrict);
@@ -48,14 +48,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         statuses.HasOne<ApplicationUser>().WithMany().HasForeignKey(status => status.UserId).OnDelete(DeleteBehavior.Restrict);
         statuses.HasOne<Post>().WithMany().HasForeignKey(status => status.PostID).OnDelete(DeleteBehavior.Restrict);
         statuses.ToTable(table => table.HasCheckConstraint("CK_PostStatuses_ArchiveTime",
-            """ "IsArchived" = ("ArchivedAt" IS NOT NULL) """));
+            """ [IsArchived] = CASE WHEN [ArchivedAt] IS NULL THEN CONVERT(bit, 0) ELSE CONVERT(bit, 1) END """));
 
         var threads = builder.Entity<MessageThread>();
         threads.HasOne<Classroom>().WithMany().HasForeignKey(thread => thread.ClassId).OnDelete(DeleteBehavior.Restrict);
         threads.HasOne<ApplicationUser>().WithMany().HasForeignKey(thread => thread.SenderId).OnDelete(DeleteBehavior.Restrict);
         threads.HasOne<ApplicationUser>().WithMany().HasForeignKey(thread => thread.RepresentativeId).OnDelete(DeleteBehavior.Restrict);
         threads.ToTable(table => table.HasCheckConstraint("CK_MessageThreads_DifferentParticipants",
-            """ "SenderId" <> "RepresentativeId" """));
+            """ [SenderId] <> [RepresentativeId] """));
         builder.Entity<ClassroomMessage>().HasOne<MessageThread>().WithMany().HasForeignKey(message => message.ThreadId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -65,8 +65,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         notifications.HasOne<Post>().WithMany().HasForeignKey(notice => notice.PostId).OnDelete(DeleteBehavior.Restrict);
         notifications.HasOne<MessageThread>().WithMany().HasForeignKey(notice => notice.ThreadId).OnDelete(DeleteBehavior.Restrict);
         notifications.HasIndex(notice => new { notice.RecipientId, notice.PostId, notice.Summary, notice.ReminderSlot }, "IX_Notifications_ReminderSlot")
-            .IsUnique().HasFilter(""" "ReminderSlot" IS NOT NULL """);
+            .IsUnique().HasFilter(""" [ReminderSlot] IS NOT NULL """);
         notifications.ToTable(table => table.HasCheckConstraint("CK_Notifications_Destination",
-            """ ("PostId" IS NULL) <> ("ThreadId" IS NULL) AND ("ReminderSlot" IS NULL OR "PostId" IS NOT NULL) """));
+            """ (([PostId] IS NULL AND [ThreadId] IS NOT NULL) OR ([PostId] IS NOT NULL AND [ThreadId] IS NULL)) AND ([ReminderSlot] IS NULL OR [PostId] IS NOT NULL) """));
     }
 }

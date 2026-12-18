@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Data.Common;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using Student_Distribution_Environment.Data;
 using Student_Distribution_Environment.Models;
 using Student_Distribution_Environment.Services;
-using Npgsql;
 
 namespace Student_Distribution_Environment;
 
@@ -21,7 +21,7 @@ public class Program
 
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
             throw new InvalidOperationException("The DefaultConnection connection string is missing.");
-        builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
+        builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
         builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
             .AddEntityFrameworkStores<ApplicationDbContext>();
         builder.Services.AddSingleton(TimeProvider.System);
@@ -44,7 +44,7 @@ public class Program
         if (app.Configuration["sde-action"] is string action)
         {
             if (!app.Environment.IsDevelopment() || !IsDemoDatabase(connectionString))
-                throw new InvalidOperationException("Demo commands require Development and a loopback sde_unofficial database.");
+                throw new InvalidOperationException("Demo commands require Development and the local rj.SDE_DataBase SQL Server database.");
 
             await using var scope = app.Services.CreateAsyncScope();
             switch (action)
@@ -95,8 +95,12 @@ public class Program
 
     private static bool IsDemoDatabase(string connectionString)
     {
-        var target = new NpgsqlConnectionStringBuilder(connectionString);
-        return target.Host is "127.0.0.1" or "localhost" or "::1"
-            && target.Database?.StartsWith("sde_unofficial", StringComparison.Ordinal) == true;
+        var target = new DbConnectionStringBuilder { ConnectionString = connectionString };
+        var server = target.TryGetValue("Server", out var serverValue) ? serverValue?.ToString()
+            : target.TryGetValue("Data Source", out var sourceValue) ? sourceValue?.ToString() : null;
+        var database = target.TryGetValue("Database", out var databaseValue) ? databaseValue?.ToString()
+            : target.TryGetValue("Initial Catalog", out var catalogValue) ? catalogValue?.ToString() : null;
+        return string.Equals(server, "rj", StringComparison.OrdinalIgnoreCase)
+            && string.Equals(database, "SDE_DataBase", StringComparison.OrdinalIgnoreCase);
     }
 }
