@@ -14,13 +14,17 @@ public class HomeController(ApplicationDbContext db, ClassroomAccess access, Cla
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
-            return View(new DashboardPage(null, false, []));
+            return View(new DashboardPage(null, [], [], []));
 
         var account = await db.Users.FindAsync(userId);
-        var hasClasses = await access.ActiveMemberships(userId).AnyAsync();
+        var classes = await access.ClassesFor(userId).ToListAsync();
         var active = await feed.ForUser(userId).Where(item => item.ArchivedAt == null)
             .OrderByDescending(item => item.Post.CreatedAt).ThenByDescending(item => item.Post.PostID).ToListAsync();
-        return View(new DashboardPage(account?.FullName, hasClasses, active));
+        var tasks = active.Where(item => item.Post is ClassTask)
+            .OrderBy(item => ((ClassTask)item.Post).DueAt).ThenBy(item => item.Post.PostID).ToList();
+        var updates = active.Where(item => item.Post is not ClassTask).ToList();
+
+        return View(new DashboardPage(account?.FullName, classes, tasks, updates));
     }
 
     public IActionResult Privacy() => View();

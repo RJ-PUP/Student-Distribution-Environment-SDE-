@@ -14,9 +14,7 @@
 }
 else
 {
-    <div class="mb-3" hidden data-search="classList">
-        <label class="visually-hidden" for="classSearch">Search classrooms</label>
-        <input id="classSearch" type="search" class="form-control" placeholder="Search classrooms" autocomplete="off" />
+    <div data-search="classList">
         <p class="mt-2" role="status" hidden>No matching classrooms found.</p>
     </div>
     <div class="myclasses-grid" id="classList">
@@ -31,6 +29,7 @@ else
                 {
                     <p class="myclasses-card-body preserve-lines">@classroom.Description</p>
                 }
+                <a class="btn btn-primary m-3 mt-auto" asp-action="Details" asp-route-id="@classroom.Id">View classroom →</a>
             </article>
         }
     </div>

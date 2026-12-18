@@ -1,6 +1,20 @@
 @page
 @model Student_Distribution_Environment.Areas.Identity.Pages.Account.Manage.IndexModel
 @{ ViewData["Title"] = "Profile"; }
+<section class="sheet form-sheet narrow mb-3">
+    <h2>Appearance</h2>
+    <p class="muted">Saved in this browser.</p>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label for="theme">Theme</label>
+            <select class="form-select" id="theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+        </div>
+        <div class="col-sm-6">
+            <label for="textSize">Text size</label>
+            <select class="form-select" id="textSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
+        </div>
+    </div>
+</section>
 <section class="sheet form-sheet narrow">
     <h1>Profile</h1>
     <dl><dt>Email</dt><dd>@Model.Email</dd><dt>Student number</dt><dd>@Model.StudentNumber</dd></dl>

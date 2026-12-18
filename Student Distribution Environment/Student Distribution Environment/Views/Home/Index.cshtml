@@ -1,69 +1,142 @@
 @model DashboardPage
-@{ ViewData["Title"] = "Home"; }
+@inject TimeProvider Clock
+@{
+    var taskView = Context.Request.Query["view"] == "tasks";
+    ViewData["Title"] = taskView ? "My tasks" : "Dashboard";
+    var now = Clock.GetUtcNow().UtcDateTime;
+    var today = ClassroomTime.Local(now, ClassroomTime.DefaultZone);
+    var month = new DateTime(today.Year, today.Month, 1);
+    var greeting = today.Hour < 12 ? "Good morning" : today.Hour < 18 ? "Good afternoon" : "Good evening";
+    var tasks = Model.Tasks;
+    var updates = Model.Updates;
+}
 
 @if (User.Identity?.IsAuthenticated != true)
 {
-    <section class="sheet form-sheet">
-        <h1>Student Distribution Environment</h1>
-        <p>Find class announcements, tasks and events in one place.</p>
-        <div class="actions">
-            <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
-            <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
-        </div>
+    <div class="sheet login-panel">
+        <section>
+            <h1>Student Distribution Environment</h1>
+            <p>Check class announcements, tasks and events in one place.</p>
+            <div class="actions">
+                <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Sign in</a>
+                <a class="btn btn-outline-secondary" asp-area="Identity" asp-page="/Account/Register">Create account</a>
+            </div>
+        </section>
+        <partial name="_Welcome" />
+    </div>
+}
+else if (taskView)
+{
+    var filter = Context.Request.Query["filter"].ToString();
+    var options = new[] { "All", "Today", "This week", "Upcoming", "Overdue" };
+    if (!options.Contains(filter)) filter = "All";
+    var visible = tasks.Where(item => TaskFilter.Matches((ClassTask)item.Post, now, item.Classroom.TimeZoneId, filter)).ToList();
+
+    <h1>My tasks</h1>
+    <p class="muted">Deadlines use each classroom’s local time. Archived tasks are in <a asp-controller="Posts" asp-action="Archive">Archive</a>.</p>
+    <nav class="actions mb-3" aria-label="Filter tasks">
+        @foreach (var option in options)
+        {
+            var count = tasks.Count(item => TaskFilter.Matches((ClassTask)item.Post, now, item.Classroom.TimeZoneId, option));
+            <a class="btn @(filter == option ? "btn-primary" : "btn-outline-secondary")" asp-action="Index"
+               asp-route-view="tasks" asp-route-filter="@option" aria-current="@(filter == option ? "page" : null)">@option · @count</a>
+        }
+    </nav>
+    <section class="sheet">
+        <h2>Deadlines</h2>
+        @if (visible.Count > 0) { <partial name="_Feed" model="new FeedList(visible)" /> }
+        else { <p class="mb-0">No tasks match this filter.</p> }
     </section>
 }
 else
 {
-    var tasks = Model.Active.Where(item => item.Post is ClassTask)
-        .OrderBy(item => ((ClassTask)item.Post).DueAt).ThenBy(item => item.Post.PostID).ToList();
-    var updates = Model.Active.Where(item => item.Post is not ClassTask).ToList();
-
-    <section class="sheet workspace-sheet">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <h1 id="tasks" class="mb-0">My tasks</h1>
-            @if (Model.HasClasses)
-            {
-                <a class="btn btn-outline-secondary actions" asp-controller="Classrooms" asp-action="Join">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg>
-                    Join classroom
-                </a>
-            }
-        </div>
-        @if (!string.IsNullOrWhiteSpace(Model.Name))
-        {
-            <p class="muted">Signed in as @Model.Name</p>
-        }
-
-        @if (!Model.HasClasses)
-        {
-            <p>You haven’t joined a classroom yet.</p>
-            <div class="actions">
-                <a class="btn btn-primary" asp-controller="Classrooms" asp-action="Join">Join classroom</a>
-                <a class="btn btn-outline-secondary" asp-controller="Classrooms" asp-action="Create">Create classroom</a>
+    <div class="modal fade" id="joinDialog" tabindex="-1" aria-labelledby="joinTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="d-flex justify-content-between">
+                    <h2 id="joinTitle">Join classroom</h2>
+                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form asp-controller="Classrooms" asp-action="Join" method="post">
+                    <label class="form-label" for="joinCode">Enter the code from your representative.</label>
+                    <input class="form-control mb-3" name="Code" id="joinCode" required autocomplete="off" />
+                    <button class="btn btn-primary">Join classroom</button>
+                </form>
             </div>
-        }
-        else
-        {
-            @if (tasks.Count == 0)
-            {
-                <p class="mb-0">No pending tasks.</p>
-            }
+        </div>
+    </div>
+    <div class="dashboard">
+        <div class="intro">
+            <section class="greeting">
+                <h1>@greeting, @Model.Name?.Split(' ')[0]!</h1>
+                <p class="mb-0">@tasks.Count active @(tasks.Count == 1 ? "task" : "tasks") across @Model.Classes.Count @(Model.Classes.Count == 1 ? "class" : "classes")</p>
+            </section>
+            <nav class="shortcuts" aria-label="Quick actions">
+                <a asp-controller="Classrooms" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog"><strong>＋</strong>Join class</a>
+                <a asp-controller="Classrooms" asp-action="Create"><strong>▤</strong>Create class</a>
+                <a asp-controller="Messages" asp-action="Index"><strong>✉</strong>Messages</a>
+                <a asp-action="Index" asp-route-view="tasks"><strong>@tasks.Count</strong>My tasks</a>
+            </nav>
+        </div>
+        <section class="sheet calendar" aria-label="Calendar, Manila time">
+            <h2>@today.ToString("MMMM yyyy")</h2>
+            <div class="days">
+                @foreach (var day in new[] { "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa" }) { <b>@day</b> }
+                @for (var i = 0; i < (int)month.DayOfWeek; i++) { <span></span> }
+                @for (var i = 1; i <= DateTime.DaysInMonth(today.Year, today.Month); i++)
+                {
+                    <span aria-current="@(i == today.Day ? "date" : null)">@i</span>
+                }
+            </div>
+        </section>
+        <section class="sheet" id="announcements">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-1">
+                <h2>Announcements and events</h2>
+                @if (updates.Count > 0)
+                {
+                    <button class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#updatesDialog">View all</button>
+                }
+            </div>
+            @if (updates.Count == 0) { <p class="muted mb-0">No active announcements or events.</p> }
             else
             {
-                <partial name="_Feed" model="new FeedList(tasks)" />
+                <partial name="_DashboardList" model="new FeedList(updates.Take(3).ToList())" />
+                <div class="modal fade" id="updatesDialog" tabindex="-1" aria-labelledby="updatesTitle">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2 id="updatesTitle" class="mb-0">Announcements and events</h2>
+                                <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body"><partial name="_DashboardList" model="new FeedList(updates)" /></div>
+                        </div>
+                    </div>
+                </div>
             }
-
-            <section class="workspace-section">
-                <h2 id="announcements">Announcements and events</h2>
-                @if (updates.Count == 0)
+        </section>
+        <section class="sheet" id="tasks">
+            <h2>My tasks</h2>
+            @if (tasks.Count == 0) { <p class="muted">No pending tasks.</p> }
+            else { <partial name="_DashboardList" model="new FeedList(tasks)" /> }
+            <a class="more" asp-action="Index" asp-route-view="tasks">View all tasks →</a>
+        </section>
+        <section class="my-classes">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <h2>My classes</h2>
+                <a asp-controller="Classrooms" asp-action="Index">View all classes →</a>
+            </div>
+            @if (Model.Classes.Count == 0)
+            {
+                <p class="sheet">You haven’t joined a classroom yet. <a asp-controller="Classrooms" asp-action="Join">Join classroom</a> with a code or <a asp-controller="Classrooms" asp-action="Create">Create classroom</a>.</p>
+            }
+            <div class="myclasses-grid">
+                @foreach (var classroom in Model.Classes.Take(4))
                 {
-                    <p class="mb-0">No active announcements or events.</p>
+                    <a class="class-link" asp-controller="Classrooms" asp-action="Details" asp-route-id="@classroom.Id">
+                        <strong>@classroom.Name</strong><span>@classroom.Role →</span>
+                    </a>
                 }
-                else
-                {
-                    <partial name="_Feed" model="new FeedList(updates)" />
-                }
-            </section>
-        }
-    </section>
+            </div>
+        </section>
+    </div>
 }

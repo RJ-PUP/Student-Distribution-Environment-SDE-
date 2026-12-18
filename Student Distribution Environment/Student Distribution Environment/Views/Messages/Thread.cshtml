@@ -4,7 +4,7 @@
     var thread = (ThreadDetails)ViewData["Thread"]!;
 }
 <p><a asp-action="Index">Messages</a></p>
-<section class="sheet form-sheet">
+<section class="sheet form-sheet conversation">
     <h1>@thread.OtherParticipant</h1>
     <p class="muted">@thread.Classroom@if (thread.Anonymous && thread.ViewerIsSender) { <span> · Your name is hidden</span> }</p>
     <ol class="list-unstyled">

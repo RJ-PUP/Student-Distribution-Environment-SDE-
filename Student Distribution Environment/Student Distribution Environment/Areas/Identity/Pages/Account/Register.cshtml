@@ -1,7 +1,8 @@
 @page
 @model Student_Distribution_Environment.Areas.Identity.Pages.Account.RegisterModel
 @{ ViewData["Title"] = "Create account"; }
-<section class="sheet form-sheet narrow">
+<div class="sheet login-panel">
+<section>
     <span class="clipboard-mark" aria-hidden="true"></span>
     <h1>Create account</h1>
 
@@ -47,3 +48,5 @@
     </form>
     <p class="mt-3 mb-0">Already registered? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a></p>
 </section>
+<partial name="_Welcome" />
+</div>

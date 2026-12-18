@@ -25,6 +25,12 @@ public static class ClassroomRoles
 
 public class ClassroomAccess(ApplicationDbContext db)
 {
+    public IQueryable<ClassroomRow> ClassesFor(string userId) =>
+        from member in ActiveMemberships(userId)
+        join classroom in db.Classrooms on member.ClassID equals classroom.ClassID
+        orderby classroom.ClassName, classroom.ClassID
+        select new ClassroomRow(classroom.ClassID, classroom.ClassName, classroom.ClassDescription, member.UserRole);
+
     public IQueryable<ClassroomMember> ActiveMemberships(string userId) =>
         from member in db.ClassroomMembers
         join classroom in db.Classrooms on member.ClassID equals classroom.ClassID

@@ -14,12 +14,7 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-    public async Task<IActionResult> Index() => View(await (
-        from member in access.ActiveMemberships(UserId)
-        join classroom in db.Classrooms on member.ClassID equals classroom.ClassID
-        orderby classroom.ClassName, classroom.ClassID
-        select new ClassroomRow(classroom.ClassID, classroom.ClassName, classroom.ClassDescription, member.UserRole))
-        .ToListAsync());
+    public async Task<IActionResult> Index() => View(await access.ClassesFor(UserId).ToListAsync());
 
     [HttpGet]
     public IActionResult Create() => View(new CreateClassroomForm());

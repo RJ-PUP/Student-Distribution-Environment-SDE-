@@ -29,7 +29,7 @@ document.querySelectorAll("[data-copy]").forEach(button => {
 });
 
 document.querySelectorAll("[data-search]").forEach(search => {
-    const searchInput = search.querySelector("input");
+    const searchInput = search.querySelector("input") ?? document.querySelector(".topbar input");
     const emptyState = search.querySelector('[role="status"]');
     const list = document.getElementById(search.dataset.search);
     search.hidden = false;
@@ -47,4 +47,15 @@ document.querySelectorAll("[data-search]").forEach(search => {
 
     searchInput.addEventListener("input", filterList);
     filterList();
+});
+
+const signOut = document.getElementById("signOutButton");
+if (signOut && window.bootstrap) {
+    signOut.type = "button";
+    signOut.dataset.bsToggle = "modal";
+    signOut.dataset.bsTarget = "#signOutDialog";
+}
+
+document.getElementById("joinDialog")?.addEventListener("shown.bs.modal", () => {
+    document.getElementById("joinCode").focus();
 });

@@ -49,7 +49,8 @@ public class FeedItem
     public DateTime? ArchivedAt { get; init; }
 }
 public record FeedList(IReadOnlyList<FeedItem> Items, bool Archived = false, bool ShowClassroom = true);
-public record DashboardPage(string? Name, bool HasClasses, IReadOnlyList<FeedItem> Active);
+public record DashboardPage(string? Name, IReadOnlyList<ClassroomRow> Classes,
+    IReadOnlyList<FeedItem> Tasks, IReadOnlyList<FeedItem> Updates);
 public record ClassroomPage(Classroom Classroom, string Role, string UserId, IReadOnlyList<Subject> Subjects,
     IReadOnlyList<FeedItem> Feed, Subject? SelectedSubject);
 public record PostDetails(FeedItem Item, string Author, bool CanManage);

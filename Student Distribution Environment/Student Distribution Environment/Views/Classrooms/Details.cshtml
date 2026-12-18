@@ -8,7 +8,7 @@
 <div class="workspace-sheet">
     <p class="mb-2"><a asp-action="Index">All classrooms</a></p>
     <section class="sheet">
-        <header>
+        <header class="class-header">
             <h1>@Model.Classroom.ClassName</h1>
             @if (!string.IsNullOrEmpty(Model.Classroom.ClassDescription))
             {

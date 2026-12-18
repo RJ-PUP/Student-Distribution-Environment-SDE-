@@ -1,0 +1,22 @@
+@model FeedList
+<ul class="post-list">
+    @foreach (var item in Model.Items)
+    {
+        <li>
+            <a class="brief-post" asp-controller="Posts" asp-action="Details" asp-route-id="@item.Post.PostID">
+                <strong>@item.Post.PostTitle</strong>
+                <small>
+                    @item.Classroom.ClassName
+                    @if (item.Post is ClassTask task)
+                    {
+                        <span> · @ClassroomTime.Local(task.DueAt, item.Classroom.TimeZoneId).ToString("MMM d, h:mm tt")</span>
+                    }
+                    else
+                    {
+                        <span> · @item.Post.Kind</span>
+                    }
+                </small>
+            </a>
+        </li>
+    }
+</ul>
