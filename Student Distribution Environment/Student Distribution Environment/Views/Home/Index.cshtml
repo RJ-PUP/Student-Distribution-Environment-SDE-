@@ -2,7 +2,7 @@
 @inject TimeProvider Clock
 @{
     var taskView = Context.Request.Query["view"] == "tasks";
-    ViewData["Title"] = taskView ? "My tasks" : "Dashboard";
+    ViewData["Title"] = taskView ? "My Tasks" : "Dashboard";
     var now = Clock.GetUtcNow().UtcDateTime;
     var today = ClassroomTime.Local(now, ClassroomTime.DefaultZone);
     var month = new DateTime(today.Year, today.Month, 1);
@@ -32,7 +32,7 @@ else if (taskView)
     if (!options.Contains(filter)) filter = "All";
     var visible = tasks.Where(item => TaskFilter.Matches((ClassTask)item.Post, now, item.Classroom.TimeZoneId, filter)).ToList();
 
-    <h1>My tasks</h1>
+    <h1>My Tasks</h1>
     <p class="muted">Deadlines use each classroom’s local time. Archived tasks are in <a asp-controller="Posts" asp-action="Archive">Archive</a>.</p>
     <nav class="actions mb-3" aria-label="Filter tasks">
         @foreach (var option in options)
@@ -75,7 +75,7 @@ else
                 <a asp-controller="Classrooms" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog"><strong>＋</strong>Join class</a>
                 <a asp-controller="Classrooms" asp-action="Create"><strong>▤</strong>Create class</a>
                 <a asp-controller="Messages" asp-action="Index"><strong>✉</strong>Messages</a>
-                <a asp-action="Index" asp-route-view="tasks"><strong>@tasks.Count</strong>My tasks</a>
+                <a asp-action="Index" asp-route-view="tasks"><strong>@tasks.Count</strong>My Tasks</a>
             </nav>
         </div>
         <section class="sheet calendar" aria-label="Calendar, Manila time">
@@ -115,7 +115,7 @@ else
             }
         </section>
         <section class="sheet" id="tasks">
-            <h2>My tasks</h2>
+            <h2>My Tasks</h2>
             @if (tasks.Count == 0) { <p class="muted">No pending tasks.</p> }
             else { <partial name="_DashboardList" model="new FeedList(tasks)" /> }
             <a class="more" asp-action="Index" asp-route-view="tasks">View all tasks →</a>

@@ -12,15 +12,15 @@ using Student_Distribution_Environment.Data;
 namespace Student_Distribution_Environment.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261218100205_RemoveUnusedIdentityRoles")]
-    partial class RemoveUnusedIdentityRoles
+    [Migration("20261218111750_InitialSqlServer")]
+    partial class InitialSqlServer
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);

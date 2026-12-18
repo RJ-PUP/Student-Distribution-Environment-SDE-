@@ -6,7 +6,7 @@ SDE is our classroom app for COMP 019. Students join with a code and see tasks, 
 
 Install the .NET 10 SDK and SQL Server Express LocalDB on Windows. Each computer has its own database. The Development configuration uses Windows authentication on `(localdb)\MSSQLLocalDB` and the database `SDE_DataBase`. SQL Server Management Studio (SSMS) is optional for inspecting the tables.
 
-From the repository root, open PowerShell and run the following against a fresh database. If a previous version already uses that name, back it up and choose a new test name before migrating.
+From the repository root, open PowerShell and run the following against a fresh database. Keep the same window open for both commands.
 
 ```powershell
 Set-Location "Student Distribution Environment/Student Distribution Environment"
@@ -17,6 +17,12 @@ dotnet run --launch-profile http
 ```
 
 Open [localhost:5268](http://localhost:5268), create an account and sign in with your email.
+
+### If you ran the earlier SQL Server version
+
+The new schema starts with one migration, `20261218111750_InitialSqlServer`. An existing database with the earlier `20261218083032_InitialSqlServer` history cannot run that initial migration again. The migrate command stops before changing that database.
+
+Keep your existing database. For a fresh practice database, change `Database=SDE_DataBase` in the connection string above to an unused name such as `Database=SDE_Test_Rehearsal`. Run the migration and launch commands in the same window. Reapply the same environment variables when you return to practice. The new database starts empty and does not copy earlier accounts or classrooms.
 
 For a different local SQL Server instance, replace the server name in the environment variable, for example with `.\SQLEXPRESS`. The migration command and reminder worker require Development, a local instance and a database named `SDE_DataBase` or starting with `SDE_Test_`. To use a shared server, supply a private connection string through configuration and provision its schema separately. Never commit credentials.
 

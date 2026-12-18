@@ -50,7 +50,16 @@ public class Program
             switch (action)
             {
                 case "migrate":
-                    await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+                    var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database;
+                    var applied = await database.GetAppliedMigrationsAsync();
+                    if (applied.Contains("20261218083032_InitialSqlServer"))
+                    {
+                        Console.Error.WriteLine("This database uses the earlier SQL Server migrations. " +
+                            "Leave it intact and choose a fresh SDE_Test_ database as described in README.md.");
+                        Environment.ExitCode = 1;
+                        return;
+                    }
+                    await database.MigrateAsync();
                     break;
                 case "reminders":
                     var at = app.Configuration["sde-at"];

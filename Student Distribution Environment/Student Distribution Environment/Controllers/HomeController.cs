@@ -27,8 +27,6 @@ public class HomeController(ApplicationDbContext db, ClassroomAccess access, Cla
         return View(new DashboardPage(account?.FullName, classes, tasks, updates));
     }
 
-    public IActionResult Privacy() => View();
-
     [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error() =>
