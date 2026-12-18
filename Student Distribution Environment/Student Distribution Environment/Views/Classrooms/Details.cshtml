@@ -82,8 +82,7 @@
                 @if (Model.SelectedSubject is Subject selected)
                 {
                     var subjectCreated = ClassroomTime.Local(selected.CreatedAt, zone);
-                    var monday = (DateOnly)ViewData["Monday"]!;
-                    var plans = (List<WeeklySchedule>)ViewData["Plans"]!;
+                    var calendar = (ClassCalendar)ViewData["Calendar"]!;
                     <p class="muted small">
                         Created <time datetime="@subjectCreated.ToString("yyyy-MM-dd")">@subjectCreated.ToString("MMM d, yyyy")</time>
                     </p>
@@ -98,32 +97,9 @@
                             <a class="btn btn-outline-secondary" asp-controller="Subjects" asp-action="Edit" asp-route-id="@selected.SubjectID">Edit subject</a>
                         </div>
                     }
-                    @if (plans.Count > 0 || isRepresentative)
+                    @if (calendar.Plans.Count > 0 || isRepresentative)
                     {
-                        <h3>Class schedule</h3>
-                        @foreach (var week in new[] { monday, monday.AddDays(7) })
-                        {
-                            var slots = ScheduleService.ForWeek(plans, week);
-                            var period = week == monday ? "This week" : "Next week";
-                            <div class="week-summary">
-                                <div>
-                                    <strong>@period</strong> · @week.ToString("MMM d") – @week.AddDays(6).ToString("MMM d")
-                                    @if (slots.Count == 0)
-                                    {
-                                        <div class="muted">@(plans.Any(s => s.WeekOf == week) ? "No class this week" : "No regular meetings")</div>
-                                    }
-                                    @foreach (var slot in slots.OrderBy(s => ((int)s.Day + 6) % 7))
-                                    {
-                                        <div>@slot.Day · @slot.Start.ToString("h:mm tt") – @slot.End.ToString("h:mm tt") @if (slot.Room != null) { <span> · @slot.Room</span> }</div>
-                                    }
-                                </div>
-                                @if (isRepresentative)
-                                {
-                                    <a class="btn btn-outline-secondary" asp-controller="Subjects" asp-action="Week" asp-route-id="@selected.SubjectID"
-                                       asp-route-week="@week.ToString("yyyy-MM-dd")">Change<span class="visually-hidden"> @period</span></a>
-                                }
-                            </div>
-                        }
+                        <partial name="_ClassCalendar" model="calendar" />
                         <h3 class="mt-4">Posts</h3>
                     }
                 }

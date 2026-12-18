@@ -205,11 +205,14 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
             .ThenByDescending(item => item.Post.CreatedAt).ThenByDescending(item => item.Post.PostID).ToListAsync();
         if (selected != null)
         {
-            var monday = ScheduleService.Monday(clock.GetUtcNow().UtcDateTime, classroom.TimeZoneId);
-            ViewData["Monday"] = monday;
-            ViewData["Plans"] = await db.Schedules.Include(s => s.Meetings)
+            var now = clock.GetUtcNow().UtcDateTime;
+            var monday = ScheduleService.Monday(now, classroom.TimeZoneId);
+            var until = monday.AddDays(7 * ClassCalendar.Weeks);
+            var plans = await db.Schedules.AsNoTracking().Include(s => s.Meetings)
                 .Where(s => s.SubjectID == selected.SubjectID &&
-                    (s.WeekOf == null || s.WeekOf == monday || s.WeekOf == monday.AddDays(7))).ToListAsync();
+                    (s.WeekOf == null || (s.WeekOf >= monday && s.WeekOf < until))).ToListAsync();
+            ViewData["Calendar"] = new ClassCalendar(selected, monday, plans,
+                ClassroomRoles.IsRepresentative(role), ClassroomTime.Local(now, classroom.TimeZoneId));
         }
         return View(new ClassroomPage(classroom, role, UserId, subjects, items, selected));
     }

@@ -1,0 +1,115 @@
+@model ClassCalendar
+@{
+    var regular = Model.Plans.FirstOrDefault(p => p.WeekOf == null)?.Meetings ?? [];
+    var id = Model.Subject.SubjectID;
+    var today = DateOnly.FromDateTime(Model.LocalNow);
+    var last = Model.Monday.AddDays(7 * ClassCalendar.Weeks - 1);
+}
+<section id="schedule" aria-labelledby="schedule-title">
+    <h3 id="schedule-title">Class schedule</h3>
+    <div class="schedule-layout">
+        <div>
+            <strong>@Model.Monday.ToString(Model.Monday.Year == last.Year ? "MMM d" : "MMM d, yyyy") – @last.ToString("MMM d, yyyy")</strong>
+            <div class="month-grid">
+                @foreach (var day in new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" })
+                {
+                    <b>@day</b>
+                }
+                @for (var i = 0; i < ClassCalendar.Weeks; i++)
+                {
+                    var week = Model.Monday.AddDays(i * 7);
+                    var slots = ScheduleService.ForWeek(Model.Plans, week);
+                    @for (var j = 0; j < 7; j++)
+                    {
+                        var date = week.AddDays(j);
+                        var usual = regular.FirstOrDefault(m => m.Day == date.DayOfWeek);
+                        var slot = slots.FirstOrDefault(m => m.Day == date.DayOfWeek);
+                        var state = slot == null ? (usual == null ? "" : "skipped")
+                            : usual != null && ClassCalendar.SameTimeAndRoom(usual, slot) ? "weekly" : "changed";
+                        var dayLabel = date.ToString("ddd, MMM d");
+                        @if (state == "")
+                        {
+                            <span class="@(date == today ? "today" : "")" title="@dayLabel">@date.Day</span>
+                        }
+                        else
+                        {
+                            <a class="btn @state @(date == today ? "today" : "")" href="#dates-@i"
+                               aria-label="@dayLabel, @state. View week">@date.Day</a>
+                        }
+                    }
+                }
+            </div>
+            <div class="schedule-key small">
+                <span class="weekly">Weekly</span><span class="changed">Changed or added</span><span class="skipped">Skipped</span>
+            </div>
+            <p class="small muted mb-0">Select a marked date to see its week. Class events appear in the feed this week and next.</p>
+        </div>
+        <div class="agenda">
+            @{ var expanded = false; }
+            @for (var i = 0; i < ClassCalendar.Weeks; i++)
+            {
+                var week = Model.Monday.AddDays(7 * i);
+                var key = week.ToString("yyyy-MM-dd");
+                var slots = ScheduleService.ForWeek(Model.Plans, week);
+                var custom = Model.Plans.Any(s => s.WeekOf == week);
+                var label = i == 0 ? "This week" : i == 1 ? "Next week" : "Planned";
+                var count = slots.Count(m => ClassCalendar.DateOf(week, m.Day).ToDateTime(m.End) > Model.LocalNow);
+                var show = !expanded && (count > 0 || custom || i == 1);
+                expanded |= show;
+                <details class="calendar-week" open="@show">
+                    <summary>
+                        @label · @week.ToString("MMM d") – @week.AddDays(6).ToString("MMM d")
+                        <span class="muted small">@(count == 0 ? (slots.Count == 0 ? "No class" : "Ended") : count == 1 ? "1 class" : $"{count} classes")</span>
+                    </summary>
+                    <div id="dates-@i" class="week-dates">
+                    @if (slots.Count == 0)
+                    {
+                        <p class="muted mb-1">@(custom ? "No class this week" : "No regular meetings")</p>
+                    }
+                    @foreach (var slot in slots.OrderBy(s => ClassCalendar.DateOf(week, s.Day)))
+                    {
+                        var date = ClassCalendar.DateOf(week, slot.Day);
+                        var original = date.ToString("yyyy-MM-dd");
+                        var usual = regular.FirstOrDefault(m => m.Day == slot.Day);
+                        var finished = date.ToDateTime(slot.End) <= Model.LocalNow;
+                        <div class="calendar-slot">
+                            <strong>@date.ToString("ddd, MMM d")</strong>
+                            @if (finished) { <small> · Ended</small> }
+                            else if (usual == null) { <small> · One-time class</small> }
+                            else if (!ClassCalendar.SameTimeAndRoom(usual, slot)) { <small> · Changed</small> }
+                            <div>@slot.Start.ToString("h:mm tt") – @slot.End.ToString("h:mm tt")@if (!string.IsNullOrWhiteSpace(slot.Room)) { <span> · @slot.Room</span> }</div>
+                            @if (Model.CanEdit && !finished)
+                            {
+                                <form class="calendar-tools" asp-controller="Subjects" asp-action="Meeting" asp-route-id="@id"
+                                      asp-route-week="@key" asp-route-original="@original" method="post">
+                                    <a asp-controller="Subjects" asp-action="Meeting" asp-route-id="@id"
+                                       asp-route-week="@key" asp-route-original="@original">Reschedule<span class="visually-hidden"> @date.ToString("MMM d")</span></a>
+                                    <button name="mode" value="remove">@(usual == null ? "Remove" : "Skip")<span class="visually-hidden"> @date.ToString("MMM d")</span></button>
+                                </form>
+                            }
+                        </div>
+                    }
+                    @foreach (var absent in regular.Where(m => slots.All(s => s.Day != m.Day)))
+                    {
+                        <div class="small muted">@ClassCalendar.DateOf(week, absent.Day).ToString("ddd, MMM d") · Skipped</div>
+                    }
+                    @if (Model.CanEdit)
+                    {
+                        <form class="calendar-tools week-tools" asp-controller="Subjects" asp-action="Week" asp-route-id="@id" asp-route-week="@key" method="post">
+                            @if (Enumerable.Range(0, 7).Select(d => week.AddDays(d)).Any(d => d >= today && slots.All(m => m.Day != d.DayOfWeek)))
+                            {
+                                <a asp-controller="Subjects" asp-action="Meeting" asp-route-id="@id" asp-route-week="@key">+ Add class</a>
+                            }
+                            <a asp-controller="Subjects" asp-action="Week" asp-route-id="@id" asp-route-week="@key">Edit week</a>
+                            @if (custom)
+                            {
+                                <button name="mode" value="reset" title="Replace all changes this week with the regular schedule">Restore week</button>
+                            }
+                        </form>
+                    }
+                    </div>
+                </details>
+            }
+        </div>
+    </div>
+</section>

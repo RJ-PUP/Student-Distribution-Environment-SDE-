@@ -36,13 +36,14 @@
     </div>
     <div class="field">
         <label asp-for="Input.Password"></label>
-        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+        <input asp-for="Input.Password" class="form-control" type="password" aria-describedby="password-help" autocomplete="new-password" />
         <span asp-validation-for="Input.Password"></span>
     </div>
     <div class="field">
         <label asp-for="Input.ConfirmPassword"></label>
-        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+        <input asp-for="Input.ConfirmPassword" class="form-control" type="password" aria-describedby="password-help" autocomplete="new-password" />
         <span asp-validation-for="Input.ConfirmPassword"></span>
+            <small id="password-help" class="muted">In Edge, use the eye or Alt+F8 while typing. If the eye disappears, clear the field and retype your password.</small>
     </div>
         <button class="btn btn-primary" type="submit">Create account</button>
     </form>

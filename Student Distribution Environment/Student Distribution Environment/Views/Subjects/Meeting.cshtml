@@ -1,0 +1,36 @@
+@model ClassMeetingForm
+@{
+    var subject = (Subject)ViewData["Subject"]!;
+    var week = (DateOnly)ViewData["Week"]!;
+    var original = (DateOnly?)ViewData["Original"];
+    ViewData["Title"] = original == null ? "Add class" : "Reschedule class";
+}
+<section class="sheet form-sheet">
+    <h1>@ViewData["Title"]</h1>
+    <h2>@subject.SubjectName</h2>
+    <p>Only @week.ToString("MMM d") – @week.AddDays(6).ToString("MMM d, yyyy") changes. Other classes keep their times.</p>
+    <form asp-action="Meeting" asp-route-id="@subject.SubjectID" asp-route-week="@week.ToString("yyyy-MM-dd")"
+          asp-route-original="@original?.ToString("yyyy-MM-dd")" method="post">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label asp-for="Date">Class date</label>
+        <input asp-for="Date" type="date" class="form-control mb-3" min="@week.ToString("yyyy-MM-dd")"
+               max="@week.AddDays(6).ToString("yyyy-MM-dd")" required />
+        <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Start">Start time</label>
+                <input asp-for="Start" type="time" asp-format="{0:HH:mm}" class="form-control" required />
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="End">End time</label>
+                <input asp-for="End" type="time" asp-format="{0:HH:mm}" class="form-control" required />
+            </div>
+        </div>
+        <label asp-for="Room">Room or link (optional)</label>
+        <input asp-for="Room" class="form-control mb-3" maxlength="100" />
+        <div class="actions">
+            <button class="btn btn-primary" name="mode" value="save">Save class</button>
+            <a class="btn btn-outline-secondary" asp-controller="Classrooms" asp-action="Details"
+               asp-route-id="@subject.ClassID" asp-route-subjectId="@subject.SubjectID" asp-fragment="schedule">Cancel</a>
+        </div>
+    </form>
+</section>

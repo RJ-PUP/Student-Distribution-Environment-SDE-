@@ -125,12 +125,96 @@ public class SubjectsController(ApplicationDbContext db, ClassroomAccess access,
         return BackToSubject(subject);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Meeting(int id, DateOnly week, DateOnly? original)
+    {
+        var subject = await db.Subjects.FindAsync(id);
+        if (subject == null || !await CanChangeWeekAsync(subject, week)) return NotFound();
+
+        var slots = await MeetingsAsync(id, week);
+        var now = await LocalTimeAsync(subject);
+        var input = new ClassMeetingForm();
+        if (original is DateOnly date)
+        {
+            var slot = slots.SingleOrDefault(m => ClassCalendar.DateOf(week, m.Day) == date);
+            if (slot == null || date.ToDateTime(slot.End) <= now) return NotFound();
+            input.Date = date;
+            input.Start = slot.Start;
+            input.End = slot.End;
+            input.Room = slot.Room;
+        }
+        else
+        {
+            input.Date = Enumerable.Range(0, 7).Select(i => week.AddDays(i))
+                .Where(day => day >= DateOnly.FromDateTime(now) && !slots.Any(m => m.Day == day.DayOfWeek))
+                .Cast<DateOnly?>().FirstOrDefault();
+        }
+        return MeetingView(subject, week, original, input);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Meeting(int id, DateOnly week, DateOnly? original, ClassMeetingForm input, string mode)
+    {
+        var subject = await db.Subjects.FindAsync(id);
+        if (subject == null) return NotFound();
+        await using var transaction = await access.LockAsync(subject.ClassID);
+        if (!await CanChangeWeekAsync(subject, week)) return NotFound();
+        if (mode != "save" && (mode != "remove" || original == null)) return BadRequest();
+
+        var slots = await MeetingsAsync(id, week);
+        var now = await LocalTimeAsync(subject);
+        if (original is DateOnly date)
+        {
+            var slot = slots.SingleOrDefault(m => ClassCalendar.DateOf(week, m.Day) == date);
+            if (slot == null || date.ToDateTime(slot.End) <= now) return NotFound();
+            slots.Remove(slot);
+        }
+        if (mode == "save")
+        {
+            if (input.Check(week, original, slots, now) is string error)
+                ModelState.AddModelError("", error);
+            if (!ModelState.IsValid) return MeetingView(subject, week, original, input);
+            slots.Add(new Meeting
+            {
+                Day = input.Date!.Value.DayOfWeek, Start = input.Start!.Value,
+                End = input.End!.Value, Room = input.Room?.Trim()
+            });
+        }
+        await schedules.SaveAsync(subject, week, slots);
+        await transaction.CommitAsync();
+        TempData["Status"] = mode == "remove" ? $"Class removed for {original:MMM d}." : $"Class saved for {input.Date:MMM d}.";
+        return BackToSubject(subject);
+    }
+
+    private async Task<List<Meeting>> MeetingsAsync(int id, DateOnly week)
+    {
+        var plans = await db.Schedules.AsNoTracking().Include(s => s.Meetings)
+            .Where(s => s.SubjectID == id && (s.WeekOf == null || s.WeekOf == week)).ToListAsync();
+        // Each override owns its own rows. Never move a tracked regular meeting into it.
+        return ScheduleService.ForWeek(plans, week)
+            .Select(m => new Meeting { Day = m.Day, Start = m.Start, End = m.End, Room = m.Room }).ToList();
+    }
+
+    private async Task<DateTime> LocalTimeAsync(Subject subject)
+    {
+        var classroom = (await db.Classrooms.FindAsync(subject.ClassID))!;
+        return ClassroomTime.Local(clock.GetUtcNow().UtcDateTime, classroom.TimeZoneId);
+    }
+
+    private IActionResult MeetingView(Subject subject, DateOnly week, DateOnly? original, ClassMeetingForm input)
+    {
+        ViewData["Subject"] = subject;
+        ViewData["Week"] = week;
+        ViewData["Original"] = original;
+        return View("Meeting", input);
+    }
+
     private async Task<bool> CanChangeWeekAsync(Subject subject, DateOnly week)
     {
         if (!ClassroomRoles.IsRepresentative(await access.RoleAsync(subject.ClassID, UserId))) return false;
         var classroom = (await db.Classrooms.FindAsync(subject.ClassID))!;
         var monday = ScheduleService.Monday(clock.GetUtcNow().UtcDateTime, classroom.TimeZoneId);
-        return week == monday || week == monday.AddDays(7);
+        return ClassCalendar.IncludesWeek(monday, week);
     }
 
     private IActionResult WeekView(Subject subject, DateOnly week, ScheduleForm input)

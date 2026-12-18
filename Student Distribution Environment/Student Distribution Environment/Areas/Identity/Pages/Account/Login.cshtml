@@ -14,8 +14,9 @@
             </div>
             <div class="field">
                 <label asp-for="Input.Password"></label>
-                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                <input asp-for="Input.Password" class="form-control" type="password" aria-describedby="password-help" autocomplete="current-password" />
                 <span asp-validation-for="Input.Password"></span>
+            <small id="password-help" class="muted">In Edge, use the eye or Alt+F8 while typing. If the eye disappears, clear the field and retype your password.</small>
             </div>
             <div class="form-check mb-3">
                 <input asp-for="Input.RememberMe" class="form-check-input" />
