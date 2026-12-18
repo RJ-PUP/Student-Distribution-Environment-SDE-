@@ -28,6 +28,22 @@ public class IndexModel(UserManager<ApplicationUser> users) : PageModel
         return Page();
     }
 
+    public IActionResult OnPostAppearance(string theme, string textSize)
+    {
+        if (theme is not ("light" or "dark") || textSize is not ("small" or "medium" or "large"))
+            return BadRequest();
+
+        var options = new CookieOptions
+        {
+            HttpOnly = true, Secure = Request.IsHttps, SameSite = SameSiteMode.Lax,
+            MaxAge = TimeSpan.FromDays(365), Path = "/"
+        };
+        Response.Cookies.Append("theme", theme, options);
+        Response.Cookies.Append("textSize", textSize, options);
+        TempData["Status"] = "Appearance saved.";
+        return RedirectToPage();
+    }
+
     public async Task<IActionResult> OnPostAsync()
     {
         var user = await users.GetUserAsync(User);

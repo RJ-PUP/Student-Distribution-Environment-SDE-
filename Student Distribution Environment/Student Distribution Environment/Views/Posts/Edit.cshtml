@@ -14,7 +14,7 @@
         {
             <div class="field">
                 <label asp-for="Kind"></label>
-                <select asp-for="Kind" asp-items="Html.GetEnumSelectList<PostKind>()" data-post-kind class="form-select"></select>
+                <select asp-for="Kind" asp-items="Html.GetEnumSelectList<PostKind>()" class="form-select"></select>
                 <span asp-validation-for="Kind"></span>
             </div>
         }
@@ -26,19 +26,19 @@
         <div class="field"><label asp-for="Content"></label><textarea asp-for="Content" rows="5" class="form-control"></textarea><span asp-validation-for="Content"></span></div>
         @if (postId is null || Model.Kind == PostKind.Announcement)
         {
-            <div data-post-fields="@((int)PostKind.Announcement)">
+            <div class="announcement-fields">
             <div class="field"><label asp-for="Until"></label><input asp-for="Until" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Until"></span></div>
             </div>
         }
         @if (postId is null || Model.Kind == PostKind.Task)
         {
-            <div data-post-fields="@((int)PostKind.Task)">
+            <div class="task-fields">
             <div class="field"><label asp-for="Due"></label><input asp-for="Due" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Due"></span></div>
             </div>
         }
         @if (postId is null || Model.Kind == PostKind.Event)
         {
-            <div data-post-fields="@((int)PostKind.Event)">
+            <div class="event-fields">
             <div class="field"><label asp-for="Starts"></label><input asp-for="Starts" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Starts"></span></div>
             <div class="field"><label asp-for="Ends"></label><input asp-for="Ends" asp-format="{0:yyyy-MM-ddTHH:mm}" type="datetime-local" class="form-control" /><span asp-validation-for="Ends"></span></div>
                 <div class="field"><label asp-for="Location"></label><input asp-for="Location" class="form-control" /><span asp-validation-for="Location"></span></div>

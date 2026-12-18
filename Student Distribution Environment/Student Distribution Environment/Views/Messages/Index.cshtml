@@ -8,14 +8,18 @@
     <section class="col-lg-7">
         <div class="sheet">
             <h2>Conversations</h2>
-            @if (Model.Count == 0) { <p class="mb-0">No conversations yet.</p> }
+            <form asp-action="Index" method="get" class="input-group mb-2" role="search">
+                <label class="visually-hidden" for="messagesSearch">Search by name or classroom</label>
+                <input id="messagesSearch" type="search" name="search" value="@Context.Request.Query["search"]"
+                       class="form-control" placeholder="Search by name or classroom" autocomplete="off" />
+                <button class="btn btn-outline-secondary">Search</button>
+            </form>
+            @if (Model.Count == 0)
+            {
+                <p class="mb-0">@(string.IsNullOrWhiteSpace(Context.Request.Query["search"]) ? "No conversations yet." : "No matching conversations found.")</p>
+            }
             else
             {
-                <div class="mb-2" hidden data-search="conversations">
-                    <label class="visually-hidden" for="messagesSearch">Search by name or classroom</label>
-                    <input id="messagesSearch" type="search" class="form-control" placeholder="Search by name or classroom" autocomplete="off" />
-                    <p class="mt-2" role="status" hidden>No matching conversations found.</p>
-                </div>
                 <ul class="list-group list-group-flush" id="conversations">
                 @foreach (var thread in Model)
                 {

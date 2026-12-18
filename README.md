@@ -2,7 +2,7 @@
 
 SDE puts class announcements, events and deadlines in one place. Students join a classroom with a code, check their tasks and send questions to a class representative.
 
-We built SDE for COMP 019 using ASP.NET Core MVC, Razor, Bootstrap 5, Entity Framework Core and SQL Server.
+We built SDE for COMP 019 using ASP.NET Core MVC, Razor, Bootstrap 5 CSS, Entity Framework Core and SQL Server. The app runs without JavaScript.
 
 [Local setup](#local-setup) · [Try the app](#try-the-app) · [NUnit tests](#nunit-tests) · [Team workflow](#team-workflow)
 
@@ -33,7 +33,7 @@ In Visual Studio, select **Clone a repository**. Paste this address into **Repos
 https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-.git
 ```
 
-To use the classroom changes before they reach `main`, select `feature/classroom-updates` under **Git → Manage Branches → remotes/origin**.
+Use `main` for the merged version. To test a pull request, open **Git → Manage Branches → remotes/origin** and select the source branch shown on the pull request.
 
 Already have a copy? Save your work on your branch first. Choose **Git → Fetch**, select the branch in **Git → Manage Branches**, then choose **Git → Pull**.
 
@@ -77,7 +77,7 @@ Get-DbContext -Context ApplicationDbContext
 
 Check the output before continuing. The provider should be **Microsoft.EntityFrameworkCore.SqlServer**, the data source should match the SSMS server and the database name should be **SDE_DataBase**. If anything differs, use the connection checks below.
 
-If this database already contains your work, back it up first. In SSMS, right-click the database → Tasks → Back Up. If it contains tables from a previous version, check the migration history in step 5 before updating.
+**Upgrading an existing database?** In SSMS, right-click the database → Tasks → Back Up. Check the migration history in step 5 before updating. The third migration drops the Notifications table and its saved alerts. It keeps your messages, posts and classroom records. A rollback recreates an empty table. Only a backup can restore old alerts.
 
 At the same **PM>** prompt, run the following command. Wait for **Done.**
 
@@ -97,7 +97,13 @@ FROM dbo.__EFMigrationsHistory ORDER BY MigrationId;
 SELECT ClassName FROM dbo.Classrooms WHERE DeletedAt IS NULL;
 ```
 
-The first result should show **SDE_DataBase** and **20261218111750_InitialSqlServer**. This version also needs **20261218161324_ClassroomSchedulesAndArchives**. The second result will be empty until you create a classroom.
+The first result should list three migrations for **SDE_DataBase**, in this order.
+
+1. `20261218111750_InitialSqlServer`
+2. `20261218161324_ClassroomSchedulesAndArchives`
+3. `20261218163828_RemoveNotifications`
+
+The second result will be empty until you create a classroom.
 
 ### 6. Run SDE
 
@@ -129,9 +135,7 @@ For local password recovery, set `LocalDemo:ResetInbox` in **Manage User Secrets
 
 Choose a subject to edit its weekly schedule. Owners, admins and beadles can change or skip this week or next week. A change to one week leaves the regular timetable intact.
 
-The app checks for new notifications while a page is open. Select **Notifications → Turn on desktop alerts** to receive alerts in other tabs on supported browsers. Both accounts must use the same site.
-
-**Archive** automatically hides expired posts for your account. You can restore a post or turn off automatic archiving. The local app checks active tasks for due and overdue reminders every five minutes.
+Open **Messages** to check for new questions and replies. Refresh the conversation to see new messages. The dashboard shows announcements and events. **My Tasks** lists deadlines. **Archive** hides expired posts for your account by default. You can restore a post or turn off automatic archiving.
 
 ## NUnit tests
 

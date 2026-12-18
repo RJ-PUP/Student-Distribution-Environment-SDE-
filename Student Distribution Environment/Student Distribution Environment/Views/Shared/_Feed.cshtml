@@ -6,7 +6,7 @@
 {
     var task = item.Post as ClassTask;
     var zone = item.Classroom.TimeZoneId;
-    var status = task is null ? null : ClassroomTime.ReminderKind(task.DueAt, Clock.GetUtcNow().UtcDateTime, zone);
+    var status = task is null ? null : ClassroomTime.DeadlineStatus(task.DueAt, Clock.GetUtcNow().UtcDateTime, zone);
     <li class="post-row">
         <div>
             <a class="post-title" asp-controller="Posts" asp-action="Details" asp-route-id="@item.Post.PostID">@item.Post.PostTitle</a>
@@ -23,6 +23,7 @@
                 {
                     <span>@item.Subject.SubjectCode · Class meeting</span>
                 }
+                <partial name="_PostEditTime" model="item" />
             </div>
             @if (task is not null)
             {

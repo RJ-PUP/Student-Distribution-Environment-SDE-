@@ -1,6 +1,8 @@
 @model ClassroomPage
 @{
     var id = Model.Classroom.ClassID;
+    var zone = Model.Classroom.TimeZoneId;
+    var created = ClassroomTime.Local(Model.Classroom.CreatedAt, zone);
     var isRepresentative = ClassroomRoles.IsRepresentative(Model.Role);
     ViewData["Title"] = Model.Classroom.ClassName;
 }
@@ -14,12 +16,26 @@
             {
                 <p class="preserve-lines mb-2">@Model.Classroom.ClassDescription</p>
             }
-            <p class="muted">@Model.Role</p>
+            <p class="muted">
+                @Model.Role · <span class="d-inline-block">Created <time datetime="@created.ToString("yyyy-MM-dd")">@created.ToString("MMM d, yyyy")</time></span>
+            </p>
             @if (isRepresentative)
             {
                 <div class="actions mb-3">
                     <span>Join code <code id="join-code" class="join-code">@Model.Classroom.JoinCode</code></span>
-                    <button type="button" class="btn btn-outline-secondary" data-copy="join-code">Copy</button>
+                    <small>Select the code to copy it.</small>
+                    @if (ClassroomRoles.CanManageMembers(Model.Role))
+                    {
+                        <details class="join-options">
+                            <summary>Regenerate join code</summary>
+                            <form asp-action="RegenerateJoinCode" asp-route-id="@id"
+                                  asp-route-subjectId="@Model.SelectedSubject?.SubjectID" method="post">
+                                <input type="hidden" name="currentCode" value="@Model.Classroom.JoinCode" />
+                                <p class="mb-2">The old code will stop working immediately. Current members will keep access.</p>
+                                <button class="btn btn-primary">Generate new code</button>
+                            </form>
+                        </details>
+                    }
                 </div>
             }
             <div class="actions">
@@ -63,14 +79,18 @@
 
             <section class="class-feed" aria-labelledby="feed-title">
                 <h2 id="feed-title">@(Model.SelectedSubject?.SubjectName ?? "Class feed")</h2>
-                @if (!string.IsNullOrEmpty(Model.SelectedSubject?.SubjectDescription))
-                {
-                    <p class="preserve-lines">@Model.SelectedSubject.SubjectDescription</p>
-                }
                 @if (Model.SelectedSubject is Subject selected)
                 {
+                    var subjectCreated = ClassroomTime.Local(selected.CreatedAt, zone);
                     var monday = (DateOnly)ViewData["Monday"]!;
                     var plans = (List<WeeklySchedule>)ViewData["Plans"]!;
+                    <p class="muted small">
+                        Created <time datetime="@subjectCreated.ToString("yyyy-MM-dd")">@subjectCreated.ToString("MMM d, yyyy")</time>
+                    </p>
+                    @if (!string.IsNullOrEmpty(selected.SubjectDescription))
+                    {
+                        <p class="preserve-lines">@selected.SubjectDescription</p>
+                    }
                     @if (ClassroomRoles.CanManageSubject(Model.Role, Model.UserId, selected.CreatorId))
                     {
                         <div class="actions mb-3">

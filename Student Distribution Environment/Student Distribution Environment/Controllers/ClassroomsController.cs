@@ -14,14 +14,23 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? q)
     {
         var subjects = await (from subject in db.Subjects.AsNoTracking()
             join membership in access.ActiveMemberships(UserId) on subject.ClassID equals membership.ClassID
             orderby subject.SubjectName, subject.SubjectID
             select subject).ToListAsync();
         ViewData["Subjects"] = subjects.ToLookup(s => s.ClassID);
-        return View(await access.ClassesFor(UserId).ToListAsync());
+        var classes = await access.ClassesFor(UserId).ToListAsync();
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            bool Match(string? value) => value?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+            var matches = subjects.Where(s => Match(s.SubjectName) || Match(s.SubjectCode))
+                .Select(s => s.ClassID).ToHashSet();
+            classes = classes.Where(c => Match(c.Name) || Match(c.Description) || matches.Contains(c.Id)).ToList();
+        }
+        return View(classes);
     }
 
     [HttpGet]
@@ -30,6 +39,18 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
     [HttpPost]
     public async Task<IActionResult> Create(CreateClassroomForm input)
     {
+        // Browsers submit the optional subject fields even when the checkbox is off.
+        if (!input.AddSubject)
+        {
+            input.FirstSubject = null;
+            foreach (var field in ModelState.FindKeysWithPrefix(nameof(input.FirstSubject)).ToArray())
+                ModelState.Remove(field.Key);
+        }
+        else if (input.FirstSubject is null)
+        {
+            ModelState.AddModelError(nameof(input.FirstSubject), "Enter a subject name and code.");
+        }
+
         if (!ModelState.IsValid)
             return View(input);
 
@@ -87,6 +108,39 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    [HttpPost]
+    public async Task<IActionResult> RegenerateJoinCode(int id, string currentCode, int? subjectId)
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            await using var transaction = await access.LockAsync(id);
+            if (!ClassroomRoles.CanManageMembers(await access.RoleAsync(id, UserId))) return NotFound();
+
+            var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+            if (currentCode != classroom.JoinCode)
+            {
+                TempData["Status"] = "The code has already changed. Use the code shown below.";
+                return RedirectToAction(nameof(Details), new { id, subjectId });
+            }
+
+            classroom.RegenerateJoinCode();
+            try
+            {
+                await db.SaveChangesAsync();
+                await transaction.CommitAsync();
+                TempData["Status"] = "Join code changed. Share the new code with anyone who still needs to join.";
+                return RedirectToAction(nameof(Details), new { id, subjectId });
+            }
+            catch (DbUpdateException error) when (ClassroomAccess.ViolatesUniqueIndex(error, "IX_Classrooms_JoinCode"))
+            {
+                db.ChangeTracker.Clear();
+            }
+        }
+
+        TempData["Status"] = "The join code could not be changed. The current code still works.";
+        return RedirectToAction(nameof(Details), new { id, subjectId });
+    }
+
     [HttpGet]
     public IActionResult Join() => RedirectToAction(nameof(Index), new { join = true });
 
@@ -104,7 +158,10 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
             return InvalidCode();
 
         await using var transaction = await access.LockAsync(id.Value);
-        if (!await db.Classrooms.AnyAsync(c => c.ClassID == id && c.DeletedAt == null))
+        // A manager may have changed the code while this request waited for the lock.
+        var currentCode = await db.Classrooms.Where(c => c.ClassID == id && c.DeletedAt == null)
+            .Select(c => c.JoinCode).SingleOrDefaultAsync();
+        if (currentCode != code)
             return InvalidCode();
 
         if (await db.ClassroomMembers.FindAsync(UserId, id.Value) is null)

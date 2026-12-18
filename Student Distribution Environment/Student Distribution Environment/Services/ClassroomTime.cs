@@ -20,7 +20,7 @@ public static class ClassroomTime
 
     public static string Display(DateTime utc, string zone) => $"{Local(utc, zone):MMM d, yyyy h:mm tt}";
 
-    public static string? ReminderKind(DateTime due, DateTime now, string zone)
+    public static string? DeadlineStatus(DateTime due, DateTime now, string zone)
     {
         if (now >= due)
             return "Overdue";
