@@ -1,6 +1,8 @@
 @model ClassroomPage
 @{
     var id = Model.Classroom.ClassID;
+    var zone = Model.Classroom.TimeZoneId;
+    var created = ClassroomTime.Local(Model.Classroom.CreatedAt, zone);
     var isRepresentative = ClassroomRoles.IsRepresentative(Model.Role);
     ViewData["Title"] = Model.Classroom.ClassName;
 }
@@ -14,7 +16,9 @@
             {
                 <p class="preserve-lines mb-2">@Model.Classroom.ClassDescription</p>
             }
-            <p class="muted">@Model.Role</p>
+            <p class="muted">
+                @Model.Role · <span class="d-inline-block">Created <time datetime="@created.ToString("yyyy-MM-dd")">@created.ToString("MMM d, yyyy")</time></span>
+            </p>
             @if (isRepresentative)
             {
                 <div class="actions mb-3">
@@ -75,14 +79,18 @@
 
             <section class="class-feed" aria-labelledby="feed-title">
                 <h2 id="feed-title">@(Model.SelectedSubject?.SubjectName ?? "Class feed")</h2>
-                @if (!string.IsNullOrEmpty(Model.SelectedSubject?.SubjectDescription))
-                {
-                    <p class="preserve-lines">@Model.SelectedSubject.SubjectDescription</p>
-                }
                 @if (Model.SelectedSubject is Subject selected)
                 {
+                    var subjectCreated = ClassroomTime.Local(selected.CreatedAt, zone);
                     var monday = (DateOnly)ViewData["Monday"]!;
                     var plans = (List<WeeklySchedule>)ViewData["Plans"]!;
+                    <p class="muted small">
+                        Created <time datetime="@subjectCreated.ToString("yyyy-MM-dd")">@subjectCreated.ToString("MMM d, yyyy")</time>
+                    </p>
+                    @if (!string.IsNullOrEmpty(selected.SubjectDescription))
+                    {
+                        <p class="preserve-lines">@selected.SubjectDescription</p>
+                    }
                     @if (ClassroomRoles.CanManageSubject(Model.Role, Model.UserId, selected.CreatorId))
                     {
                         <div class="actions mb-3">

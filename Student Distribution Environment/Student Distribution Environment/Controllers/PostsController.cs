@@ -64,7 +64,8 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
         post.SubjectID = id;
         post.AuthorId = UserId;
         post.CreatedAt = now;
-        Apply(post, input, classroom.TimeZoneId, now);
+        post.UpdatedAt = now;
+        Apply(post, input, classroom.TimeZoneId);
         db.Posts.Add(post);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
@@ -116,8 +117,14 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
         if (!ModelState.IsValid)
             return Editor(input, item.Subject, item.Classroom, id);
 
-        var now = clock.GetUtcNow().UtcDateTime;
-        Apply(item.Post, input, item.Classroom.TimeZoneId, now);
+        Apply(item.Post, input, item.Classroom.TimeZoneId);
+        if (db.Entry(item.Post).State == EntityState.Unchanged)
+        {
+            TempData["Status"] = "No changes to save.";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        item.Post.UpdatedAt = clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["Status"] = "Post updated.";
@@ -248,11 +255,10 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
         return utc;
     }
 
-    private static void Apply(Post post, PostForm input, string zone, DateTime now)
+    private static void Apply(Post post, PostForm input, string zone)
     {
         post.PostTitle = input.Title.Trim();
         post.PostDescription = input.Content.Trim();
-        post.UpdatedAt = now;
         switch (post)
         {
             case Announcement announcement:
