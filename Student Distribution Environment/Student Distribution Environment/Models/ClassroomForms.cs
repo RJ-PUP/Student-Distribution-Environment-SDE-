@@ -20,6 +20,22 @@ public class JoinClassroomForm
     public string Code { get; set; } = "";
 }
 
+public class SubjectChoices
+{
+    [Required]
+    public bool? AllSubjects { get; set; }
+    public int[] SubjectIds { get; set; } = [];
+
+    public string? Check(IReadOnlyCollection<int> available)
+    {
+        if (AllSubjects == true) return null;
+        if (AllSubjects != false || SubjectIds.Length == 0)
+            return "Select at least one subject or choose All subjects.";
+        return SubjectIds.Except(available).Any() ? "Choose subjects from this classroom only." : null;
+    }
+}
+
+public record ClassOptionsPage(Classroom Classroom, string Role, IReadOnlyList<Subject> Subjects, SubjectChoices Choices);
 public record ClassroomRow(int Id, string Name, string? Description, string Role);
 public record MemberRow(string UserId, string Name, string Role);
 public record MembersPage(Classroom Classroom, string Role, IReadOnlyList<MemberRow> Roster);

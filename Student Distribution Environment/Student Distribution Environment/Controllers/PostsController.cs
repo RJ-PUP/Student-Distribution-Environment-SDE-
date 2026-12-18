@@ -207,7 +207,8 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
     }
 
     private async Task<bool> CanManageAsync(Subject subject) =>
-        ClassroomRoles.CanManageSubject(await access.RoleAsync(subject.ClassID, UserId), UserId, subject.CreatorId);
+        ClassroomRoles.CanManageSubject(await access.RoleAsync(subject.ClassID, UserId), UserId, subject.CreatorId)
+        && await access.SubjectsFor(UserId).AnyAsync(s => s.SubjectID == subject.SubjectID);
 
     private Task<int?> FindClassIdAsync(int id) => (
         from post in db.Posts

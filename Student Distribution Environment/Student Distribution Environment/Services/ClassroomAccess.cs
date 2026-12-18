@@ -37,6 +37,13 @@ public class ClassroomAccess(ApplicationDbContext db)
         where member.UserID == userId && classroom.DeletedAt == null
         select member;
 
+    public IQueryable<Subject> SubjectsFor(string userId) =>
+        from subject in db.Subjects
+        join member in ActiveMemberships(userId) on subject.ClassID equals member.ClassID
+        where !db.SubjectEnrollments.Any(e => e.UserID == userId && e.ClassID == subject.ClassID)
+           || db.SubjectEnrollments.Any(e => e.UserID == userId && e.SubjectID == subject.SubjectID)
+        select subject;
+
     public Task<string?> RoleAsync(int classId, string userId) => ActiveMemberships(userId)
         .Where(member => member.ClassID == classId).Select(member => member.UserRole).SingleOrDefaultAsync();
 

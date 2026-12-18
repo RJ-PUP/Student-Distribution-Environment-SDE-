@@ -35,6 +35,12 @@ public class SubjectsController(ApplicationDbContext db, ClassroomAccess access,
             return View(input);
 
         var subject = await schedules.CreateSubjectAsync(id, UserId, input);
+        // A representative who chose specific subjects also follows one they create.
+        if (await db.SubjectEnrollments.AnyAsync(e => e.UserID == UserId && e.ClassID == id))
+        {
+            db.SubjectEnrollments.Add(new SubjectEnrollment { UserID = UserId, ClassID = id, SubjectID = subject.SubjectID });
+            await db.SaveChangesAsync();
+        }
         await transaction.CommitAsync();
         TempData["Status"] = "Subject added.";
         return RedirectToAction("Details", "Classrooms", new { id, subjectId = subject.SubjectID });
@@ -81,7 +87,8 @@ public class SubjectsController(ApplicationDbContext db, ClassroomAccess access,
     }
 
     private async Task<bool> CanEditAsync(Subject subject) =>
-        ClassroomRoles.CanManageSubject(await access.RoleAsync(subject.ClassID, UserId), UserId, subject.CreatorId);
+        ClassroomRoles.CanManageSubject(await access.RoleAsync(subject.ClassID, UserId), UserId, subject.CreatorId)
+        && await access.SubjectsFor(UserId).AnyAsync(s => s.SubjectID == subject.SubjectID);
 
     private IActionResult BackToSubject(Subject subject) =>
         RedirectToAction("Details", "Classrooms", new { id = subject.ClassID, subjectId = subject.SubjectID });
@@ -211,7 +218,8 @@ public class SubjectsController(ApplicationDbContext db, ClassroomAccess access,
 
     private async Task<bool> CanChangeWeekAsync(Subject subject, DateOnly week)
     {
-        if (!ClassroomRoles.IsRepresentative(await access.RoleAsync(subject.ClassID, UserId))) return false;
+        if (!ClassroomRoles.IsRepresentative(await access.RoleAsync(subject.ClassID, UserId))
+            || !await access.SubjectsFor(UserId).AnyAsync(s => s.SubjectID == subject.SubjectID)) return false;
         var classroom = (await db.Classrooms.FindAsync(subject.ClassID))!;
         var monday = ScheduleService.Monday(clock.GetUtcNow().UtcDateTime, classroom.TimeZoneId);
         return ClassCalendar.IncludesWeek(monday, week);

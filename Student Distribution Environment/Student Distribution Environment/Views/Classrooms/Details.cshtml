@@ -48,6 +48,7 @@
                     <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@id">Edit classroom</a>
                     <a class="btn btn-outline-secondary" asp-action="Members" asp-route-id="@id">Manage members</a>
                 }
+                <a class="btn btn-outline-secondary" asp-action="Options" asp-route-id="@id">Class options</a>
                 <a class="btn btn-outline-secondary" asp-controller="Messages" asp-action="Start" asp-route-id="@id">Ask a representative</a>
             </div>
         </header>
@@ -62,7 +63,7 @@
                 else
                 {
                     <ul class="subject-list">
-                        <li><a asp-action="Details" asp-route-id="@id" aria-current="@(Model.SelectedSubject is null ? "page" : null)">All subjects</a></li>
+                        <li><a asp-action="Details" asp-route-id="@id" aria-current="@(Model.SelectedSubject is null ? "page" : null)">My subjects</a></li>
                         @foreach (var subject in Model.Subjects)
                         {
                             <li>
@@ -113,11 +114,5 @@
                 }
             </section>
         </div>
-        @if (Model.Role != ClassroomRoles.Owner)
-        {
-            <form class="workspace-section" asp-action="Leave" asp-route-id="@id" method="post">
-                <button class="btn btn-outline-danger">Leave classroom</button>
-            </form>
-        }
     </section>
 </div>
