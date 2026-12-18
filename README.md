@@ -8,31 +8,70 @@ We built SDE for COMP 019 using ASP.NET Core MVC, Razor, Bootstrap 5, Entity Fra
 
 ## Local setup
 
-On Windows, install Git, the .NET 10 SDK and SQL Server Express LocalDB. Each laptop has its own database. You can use SQL Server Management Studio (SSMS) to inspect the records.
+Use Visual Studio 2026 on Windows with **ASP.NET and web development**, the .NET 10 SDK and SQL Server Express LocalDB. Install SQL Server Management Studio (SSMS) to check the records. Each laptop has its own database.
 
-Open PowerShell and clone `main`. If you already have a copy, start in the repository folder and skip this step.
+### 1. Open the solution
 
-```powershell
-git clone https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-.git SDE
-Set-Location SDE
+1. In Visual Studio, choose **Clone a repository** and paste `https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-.git`. If you already have a copy, save your work on your branch, switch to `main` and choose **Git → Pull**.
+2. Open **Student Distribution Environment → Student Distribution Environment.slnx**.
+3. In Solution Explorer, right-click the **Student Distribution Environment** web project and choose **Set as Startup Project**. Visual Studio may select `SDE.Tests` first.
+4. Right-click the solution and choose **Restore NuGet Packages**. Then select **Build → Build Solution**. The project already includes the EF Core tools.
+
+### 2. Check appsettings
+
+Expand `appsettings.json` in the web project and open [appsettings.Development.json](Student%20Distribution%20Environment/Student%20Distribution%20Environment/appsettings.Development.json). Under `ConnectionStrings`, find `DefaultConnection`.
+
+For a separate practice database, change only `Database=SDE_DataBase` to `Database=SDE_Test_Rehearsal` and save. Check the existing entry against this example. Keep the other settings in the file.
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\MSSQLLocalDB;Database=SDE_Test_Rehearsal;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True"
+  }
+}
 ```
 
-Run these commands in the same window. The first run sets up a local practice database. If you used an older version, choose a fresh name beginning with `SDE_Test_` to keep your existing data.
+Keep the two backslashes in JSON. Leave this edit out of your commits. If you used the old database setup, choose a fresh name starting with `SDE_Test_` and keep your old data.
+
+### 3. Create the tables
+
+Open **Tools → NuGet Package Manager → Package Manager Console**. Set **Default project** to **Student Distribution Environment**. At the `PM>` prompt, run this check first.
 
 ```powershell
-Set-Location "Student Distribution Environment/Student Distribution Environment"
-$env:ASPNETCORE_ENVIRONMENT = "Development"
-$env:ConnectionStrings__DefaultConnection = "Server=(localdb)\MSSQLLocalDB;" +
-    "Database=SDE_Test_Rehearsal;Trusted_Connection=True;TrustServerCertificate=True"
-dotnet run --no-launch-profile -- --sde-action=migrate
-dotnet run --launch-profile http
+Get-DbContext -Context ApplicationDbContext
 ```
 
-Open [localhost:5268](http://localhost:5268) and register an account. To use the same database later, set the same environment variables before starting the app. Without the override, the app uses `SDE_DataBase`.
+Check that `dataSource` is `(localdb)\MSSQLLocalDB` and `databaseName` matches your chosen database. If you see a different target or `Keyword not supported: 'host'`, stop. See [Connection problems](#connection-problems).
 
-The current schema uses one SQL Server migration. If the app detects the earlier migration, it stops. Keep the old database and change the practice database name above.
+Run the following command and wait for **Done.** It applies the migration already in the project.
 
-For password recovery in development, set `LocalDemo__ResetInbox` to a private folder outside the repository before starting the app. Reset links go there.
+```powershell
+Update-Database
+```
+
+### 4. Verify in SSMS and start the app
+
+1. In SSMS, connect to `(localdb)\MSSQLLocalDB` with **Windows Authentication**. Use one backslash here.
+2. Right-click **Databases** and select **Refresh**. Select your database, choose **New Query** and check the database dropdown. Press **F5** to run both queries.
+
+```sql
+SELECT DB_NAME() AS [Database], MigrationId
+FROM dbo.__EFMigrationsHistory;
+
+SELECT ClassName FROM dbo.Classrooms WHERE DeletedAt IS NULL;
+```
+
+The first result should show `20261218111750_InitialSqlServer`. The second is empty on a new database.
+
+In Visual Studio, select **http** beside the green arrow and press **Ctrl+F5**. Open [localhost:5268](http://localhost:5268), register and sign in. Create a classroom and rerun the queries to see its name. Next time, keep the same database and start the app directly.
+
+### Connection problems
+
+- **Old PostgreSQL connection.** Right-click the web project and select **Manage User Secrets**. If an old `ConnectionStrings:DefaultConnection` points to PostgreSQL, rename only that key to an unused backup name such as `ConnectionStrings:PostgreSQL_Backup`. Keep its value private. Save and repeat the connection check. A `ConnectionStrings__DefaultConnection` environment variable can also override the file.
+- **Wrong project or missing command.** Check both the startup project and the console’s **Default project**. Restore packages, rebuild and reopen the console.
+- **LocalDB is missing.** In Visual Studio Installer, choose **Modify → Individual components**, search for **LocalDB** and install it. SSMS is the management tool. LocalDB runs the database.
+
+For local password recovery, set `LocalDemo:ResetInbox` in **Manage User Secrets** to a private folder outside the repository. In Development, reset links go there.
 
 ## Try the app
 
@@ -48,13 +87,7 @@ The dashboard shows deadlines in each classroom’s time zone. While the local a
 
 ## NUnit tests
 
-Open the solution in Visual Studio and select **Test → Test Explorer → Run All**. To run the tests from PowerShell, open a new window in the repository folder.
-
-```powershell
-dotnet test "Student Distribution Environment/Student Distribution Environment.slnx"
-```
-
-The tests cover permissions, deadlines, filters and personal archives. Use the two accounts above to check the screens and saved data.
+In Visual Studio, choose **Test → Test Explorer → Run All**. This version has 24 tests covering permissions, deadlines, filters and personal archives. Use the two accounts above to check the screens and saved data.
 
 ## Team workflow
 
