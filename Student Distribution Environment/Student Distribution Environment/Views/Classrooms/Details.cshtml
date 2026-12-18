@@ -20,6 +20,18 @@
                 <div class="actions mb-3">
                     <span>Join code <code id="join-code" class="join-code">@Model.Classroom.JoinCode</code></span>
                     <small>Select the code to copy it.</small>
+                    @if (ClassroomRoles.CanManageMembers(Model.Role))
+                    {
+                        <details class="join-options">
+                            <summary>Regenerate join code</summary>
+                            <form asp-action="RegenerateJoinCode" asp-route-id="@id"
+                                  asp-route-subjectId="@Model.SelectedSubject?.SubjectID" method="post">
+                                <input type="hidden" name="currentCode" value="@Model.Classroom.JoinCode" />
+                                <p class="mb-2">The old code will stop working immediately. Current members will keep access.</p>
+                                <button class="btn btn-primary">Generate new code</button>
+                            </form>
+                        </details>
+                    }
                 </div>
             }
             <div class="actions">

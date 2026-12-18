@@ -1,0 +1,29 @@
+@page
+@model Student_Distribution_Environment.Areas.Identity.Pages.Account.Manage.DeletePersonalDataModel
+@{ ViewData["Title"] = "Delete account"; }
+
+<section class="sheet form-sheet narrow">
+    <h2>Delete account</h2>
+    @if (Model.HasLinkedRecords)
+    {
+        <p role="status">You can’t delete this account while it has links to classroom records or messages.</p>
+        <p>If you own a classroom, transfer ownership before leaving. Posts, subjects, archive history and conversations can still link you to a class after you leave.</p>
+        <a asp-page="./PersonalData">Return to personal data</a>
+    }
+    else
+    {
+        <p>Deleting your account permanently removes your personal data. You can’t undo this action.</p>
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+            <div class="field">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <div class="actions">
+                <button class="btn btn-danger">Delete my account</button>
+                <a asp-page="./PersonalData">Cancel</a>
+            </div>
+        </form>
+    }
+</section>

@@ -319,6 +319,9 @@ html[data-size="large"] { font-size: 112.5%; }
 #signOutDialog { margin: auto; color: var(--ink); }
 #signOutDialog::backdrop { background: #091f3980; }
 .join-code { user-select: all; }
+.join-options summary { padding-block: .625rem; text-decoration: underline; text-underline-offset: .2em; }
+.join-options summary:focus-visible { outline-color: white; }
+.join-options[open] { flex-basis: 100%; }
 .account-link { max-width: 42%; overflow-wrap: anywhere; }
 @media(max-width:991px) {
     #menu-toggle:not(:checked) ~ nav { display: none; }
