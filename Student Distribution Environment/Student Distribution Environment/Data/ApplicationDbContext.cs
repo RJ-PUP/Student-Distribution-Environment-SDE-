@@ -9,6 +9,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Classroom> Classrooms => Set<Classroom>();
     public DbSet<ClassroomMember> ClassroomMembers => Set<ClassroomMember>();
     public DbSet<Subject> Subjects => Set<Subject>();
+    public DbSet<SubjectEnrollment> SubjectEnrollments => Set<SubjectEnrollment>();
     public DbSet<WeeklySchedule> Schedules => Set<WeeklySchedule>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostStatus> PostStatuses => Set<PostStatus>();
@@ -37,6 +38,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         subjects.HasOne<ApplicationUser>().WithMany().HasForeignKey(subject => subject.CreatorId).OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<ApplicationUser>().Property(u => u.AutoArchive).HasDefaultValue(true).HasSentinel(true);
+        var enrollments = builder.Entity<SubjectEnrollment>();
+        enrollments.HasKey(e => new { e.UserID, e.ClassID, e.SubjectID });
+        enrollments.HasOne<ClassroomMember>().WithMany().HasForeignKey(e => new { e.UserID, e.ClassID })
+            .OnDelete(DeleteBehavior.Cascade);
+        enrollments.HasOne<Subject>().WithMany().HasForeignKey(e => new { e.ClassID, e.SubjectID })
+            .HasPrincipalKey(s => new { s.ClassID, s.SubjectID }).OnDelete(DeleteBehavior.Restrict);
+
         var schedules = builder.Entity<WeeklySchedule>();
         schedules.HasIndex(s => new { s.SubjectID, s.WeekOf }).IsUnique().HasFilter(null);
         schedules.HasOne<Subject>().WithMany().HasForeignKey(s => s.SubjectID);

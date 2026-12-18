@@ -453,11 +453,27 @@ namespace Student_Distribution_Environment.Migrations
 
                     b.HasKey("SubjectID");
 
-                    b.HasIndex("ClassID");
-
                     b.HasIndex("CreatorId");
 
                     b.ToTable("Subjects");
+                });
+
+            modelBuilder.Entity("Student_Distribution_Environment.Models.SubjectEnrollment", b =>
+                {
+                    b.Property<string>("UserID")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ClassID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectID")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserID", "ClassID", "SubjectID");
+
+                    b.HasIndex("ClassID", "SubjectID");
+
+                    b.ToTable("SubjectEnrollments");
                 });
 
             modelBuilder.Entity("Student_Distribution_Environment.Models.WeeklySchedule", b =>
@@ -649,6 +665,22 @@ namespace Student_Distribution_Environment.Migrations
                         .WithMany()
                         .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Student_Distribution_Environment.Models.SubjectEnrollment", b =>
+                {
+                    b.HasOne("Student_Distribution_Environment.Models.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("ClassID", "SubjectID")
+                        .HasPrincipalKey("ClassID", "SubjectID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Student_Distribution_Environment.Models.ClassroomMember", null)
+                        .WithMany()
+                        .HasForeignKey("UserID", "ClassID")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

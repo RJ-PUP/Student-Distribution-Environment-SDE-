@@ -16,10 +16,8 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
 
     public async Task<IActionResult> Index(string? q)
     {
-        var subjects = await (from subject in db.Subjects.AsNoTracking()
-            join membership in access.ActiveMemberships(UserId) on subject.ClassID equals membership.ClassID
-            orderby subject.SubjectName, subject.SubjectID
-            select subject).ToListAsync();
+        var subjects = await access.SubjectsFor(UserId).AsNoTracking()
+            .OrderBy(s => s.SubjectName).ThenBy(s => s.SubjectID).ToListAsync();
         ViewData["Subjects"] = subjects.ToLookup(s => s.ClassID);
         var classes = await access.ClassesFor(UserId).ToListAsync();
         if (!string.IsNullOrWhiteSpace(q))
@@ -164,7 +162,8 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         if (currentCode != code)
             return InvalidCode();
 
-        if (await db.ClassroomMembers.FindAsync(UserId, id.Value) is null)
+        var joined = await db.ClassroomMembers.FindAsync(UserId, id.Value) is null;
+        if (joined)
         {
             db.ClassroomMembers.Add(new ClassroomMember(UserId, id.Value, ClassroomRoles.Student));
             await db.SaveChangesAsync();
@@ -172,6 +171,8 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         }
 
         await transaction.CommitAsync();
+        if (joined && await db.Subjects.AnyAsync(s => s.ClassID == id))
+            return RedirectToAction(nameof(Options), new { id });
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -191,7 +192,7 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         }
 
         var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
-        var subjects = await db.Subjects.Where(subject => subject.ClassID == id)
+        var subjects = await access.SubjectsFor(UserId).Where(subject => subject.ClassID == id)
             .OrderBy(subject => subject.SubjectName).ThenBy(subject => subject.SubjectID).ToListAsync();
         var selected = subjects.SingleOrDefault(subject => subject.SubjectID == subjectId);
         if (subjectId is not null && selected is null)
@@ -215,6 +216,49 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
                 ClassroomRoles.IsRepresentative(role), ClassroomTime.Local(now, classroom.TimeZoneId));
         }
         return View(new ClassroomPage(classroom, role, UserId, subjects, items, selected));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Options(int id)
+    {
+        var role = await access.RoleAsync(id, UserId);
+        if (role is null) return NotFound();
+
+        var selected = await db.SubjectEnrollments.Where(e => e.ClassID == id && e.UserID == UserId)
+            .Select(e => e.SubjectID).ToArrayAsync();
+        return View(await OptionsPage(id, role, new SubjectChoices { AllSubjects = selected.Length == 0, SubjectIds = selected }));
+    }
+
+    private async Task<ClassOptionsPage> OptionsPage(int id, string role, SubjectChoices choices)
+    {
+        var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+        var subjects = await db.Subjects.Where(s => s.ClassID == id)
+            .OrderBy(s => s.SubjectName).ThenBy(s => s.SubjectID).ToListAsync();
+        return new ClassOptionsPage(classroom, role, subjects, choices);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Options(int id, SubjectChoices choices)
+    {
+        await using var transaction = await access.LockAsync(id);
+        var role = await access.RoleAsync(id, UserId);
+        if (role is null) return NotFound();
+
+        var page = await OptionsPage(id, role, choices);
+        var error = choices.Check(page.Subjects.Select(s => s.SubjectID).ToArray());
+        if (error != null) ModelState.AddModelError("", error);
+        if (!ModelState.IsValid) return View(page);
+
+        var current = await db.SubjectEnrollments.Where(e => e.UserID == UserId && e.ClassID == id).ToListAsync();
+        HashSet<int> wanted = choices.AllSubjects == true ? [] : choices.SubjectIds.ToHashSet();
+        db.SubjectEnrollments.RemoveRange(current.Where(e => !wanted.Contains(e.SubjectID)));
+        foreach (var subjectId in wanted.Except(current.Select(e => e.SubjectID)))
+            db.SubjectEnrollments.Add(new SubjectEnrollment { UserID = UserId, ClassID = id, SubjectID = subjectId });
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "Your subjects have been updated.";
+        return RedirectToAction(nameof(Details), new { id });
     }
 
     public async Task<IActionResult> Members(int id)

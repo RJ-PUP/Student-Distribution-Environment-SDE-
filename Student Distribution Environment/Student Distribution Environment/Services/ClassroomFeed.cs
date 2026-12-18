@@ -7,10 +7,9 @@ public class ClassroomFeed(ApplicationDbContext db, ClassroomAccess access, Time
 {
     public IQueryable<FeedItem> ForUser(string userId) =>
         from post in db.Posts
-        join subject in db.Subjects on post.SubjectID equals subject.SubjectID
+        join subject in access.SubjectsFor(userId) on post.SubjectID equals subject.SubjectID
         join classroom in db.Classrooms on subject.ClassID equals classroom.ClassID
-        join member in access.ActiveMemberships(userId) on classroom.ClassID equals member.ClassID
-        join user in db.Users on member.UserID equals user.Id
+        from user in db.Users.Where(u => u.Id == userId)
         join status in db.PostStatuses.Where(s => s.UserId == userId) on post.PostID equals status.PostID into statuses
         from status in statuses.DefaultIfEmpty()
         let end = post is ClassTask ? (DateTime?)((ClassTask)post).DueAt :

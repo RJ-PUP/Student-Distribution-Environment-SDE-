@@ -389,3 +389,22 @@ form:has(#Kind option[value="2"]:checked) :is(.announcement-fields,.task-fields)
     .subject-list li:first-child { grid-column: 1 / -1; }
     .subject-list a:not([aria-current]) { border: 1px solid var(--line); }
 }
+
+.class-entry header > .actions { flex: 0 1 auto; }
+.class-options { max-width: 38rem; overflow-wrap: anywhere; }
+.class-options .option-row {
+    display: flex; align-items: center; gap: .85rem;
+    padding: .85rem 1rem; cursor: pointer; border: 1px solid var(--line); border-radius: .75rem;
+}
+.class-options .option-row + .option-row { margin-top: .6rem; }
+.class-options .option-row:has(:checked) {
+    border-color: var(--navy); background: color-mix(in srgb, var(--navy) 6%, transparent);
+}
+.class-options .form-check-input { margin: 0; flex-shrink: 0; width: 1.2rem; height: 1.2rem; }
+.class-options .form-check-input:checked { background-color: var(--navy); border-color: var(--navy); }
+.class-options small { display: block; color: var(--bs-secondary-color); }
+.class-options fieldset:has([value="true"]:checked) .subject-choices { display: none; }
+.class-options .subject-choices { border-block: 1px solid var(--line); margin-top: 1rem; }
+.class-options .subject-choices .option-row { margin: 0; border: none; border-radius: 0; }
+.class-options .subject-choices .option-row + .option-row { border-top: 1px solid var(--line); }
+.class-options summary { padding-block: .65rem; }

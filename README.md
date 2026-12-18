@@ -97,11 +97,12 @@ FROM dbo.__EFMigrationsHistory ORDER BY MigrationId;
 SELECT ClassName FROM dbo.Classrooms WHERE DeletedAt IS NULL;
 ```
 
-The first result should list three migrations for **SDE_DataBase**, in this order.
+The first result should list four migrations for **SDE_DataBase**, in this order.
 
 1. `20261218111750_InitialSqlServer`
 2. `20261218161324_ClassroomSchedulesAndArchives`
 3. `20261218163828_RemoveNotifications`
+4. `20261218233402_ClassOptions`
 
 The second result will be empty until you create a classroom.
 
@@ -152,3 +153,9 @@ We worked on separate branches. When a feature was ready, we asked a teammate to
 | Dashboard and SQL Server | `feature/dashboard-ui`, `feature/sql-server` | [PR #3](https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-/pull/3) |
 
 We tested the dashboard and database together on `integration/sql-server-ui`. The branch names above reflect the names we use today.
+
+## Class options
+
+Open **My Classes → Class options**. New members start with **All subjects**, including subjects added later. To follow a smaller set, select **Choose subjects**, check at least one and click **Save subjects**. You can change your choices anytime. They affect only your own feed, calendar, tasks and archive.
+
+To leave, expand **Leave classroom** and confirm. Owners must transfer ownership to an admin first. Rejoining with the current code starts you as a student with all subjects.
