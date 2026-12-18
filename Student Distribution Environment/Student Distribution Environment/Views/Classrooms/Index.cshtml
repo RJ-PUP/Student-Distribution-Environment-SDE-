@@ -5,19 +5,23 @@
 <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start mb-3">
     <h1>My Classes</h1>
     <div class="actions">
-        <a class="btn btn-primary" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog">Join classroom</a>
+        <a class="btn btn-primary" asp-action="Index" asp-route-join="true" asp-fragment="joinDialog">Join classroom</a>
         <a class="btn btn-outline-secondary" asp-action="Create">Create classroom</a>
     </div>
 </div>
 @if (Model.Count == 0)
 {
-    <p class="sheet">You haven’t joined a classroom yet.</p>
+    @if (string.IsNullOrWhiteSpace(Context.Request.Query["q"]))
+    {
+        <p class="sheet">You haven’t joined a classroom yet.</p>
+    }
+    else
+    {
+        <p class="sheet">No matching classrooms found. <a asp-action="Index">Show all classes</a></p>
+    }
 }
 else
 {
-    <div data-search="classList">
-        <p class="mt-2" role="status" hidden>No matching classrooms found.</p>
-    </div>
     <div id="classList" class="class-directory">
         @foreach (var classroom in Model)
         {

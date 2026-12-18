@@ -36,12 +36,12 @@ public class ClassroomTimeTests
     [TestCase(-1, "Due today")]
     [TestCase(0, "Overdue")]
     [TestCase(1, "Overdue")]
-    public void RemindersUseTheClassroomDayAndExactDeadline(int minutes, string? expected)
+    public void StatusUsesTheClassroomDayAndExactDeadline(int minutes, string? expected)
     {
         var due = new DateTime(2026, 12, 18, 16, 30, 0, DateTimeKind.Utc);
         var now = due.AddMinutes(minutes);
 
-        var kind = ClassroomTime.ReminderKind(due, now, "Asia/Manila");
+        var kind = ClassroomTime.DeadlineStatus(due, now, "Asia/Manila");
 
         Assert.That(kind, Is.EqualTo(expected));
     }

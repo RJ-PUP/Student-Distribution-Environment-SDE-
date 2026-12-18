@@ -18,10 +18,10 @@
         @if (id == null)
         {
             <div class="form-check mb-3">
-                <input type="checkbox" class="form-check-input" id="firstSubject" checked="@(Model.FirstSubject != null)" />
+                <input asp-for="AddSubject" class="form-check-input" id="firstSubject" />
                 <label for="firstSubject" class="form-check-label">Add a subject and its weekly schedule</label>
             </div>
-            <fieldset id="subjectFields" disabled="@(Model.FirstSubject == null)" hidden="@(Model.FirstSubject == null)">
+            <fieldset id="subjectFields">
                 <partial name="_SubjectFields" model="@(Model.FirstSubject ?? new SubjectForm())"
                          view-data='new ViewDataDictionary(ViewData) { TemplateInfo = { HtmlFieldPrefix = "FirstSubject" } }' />
             </fieldset>

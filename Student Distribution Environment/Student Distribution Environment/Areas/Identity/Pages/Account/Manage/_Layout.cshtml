@@ -1,0 +1,13 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    IgnoreSection("Scripts");
+}
+<h1>Account settings</h1>
+<div class="row g-3">
+    <div class="col-md-3">
+        <partial name="_ManageNav" />
+    </div>
+    <div class="col-md-9">
+        @RenderBody()
+    </div>
+</div>

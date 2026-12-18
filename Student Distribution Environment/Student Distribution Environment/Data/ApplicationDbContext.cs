@@ -14,7 +14,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<PostStatus> PostStatuses => Set<PostStatus>();
     public DbSet<MessageThread> MessageThreads => Set<MessageThread>();
     public DbSet<ClassroomMessage> Messages => Set<ClassroomMessage>();
-    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -69,15 +68,5 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             """ [SenderId] <> [RepresentativeId] """));
         builder.Entity<ClassroomMessage>().HasOne<MessageThread>().WithMany().HasForeignKey(message => message.ThreadId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        var notifications = builder.Entity<Notification>();
-        notifications.HasOne<ApplicationUser>().WithMany().HasForeignKey(notice => notice.RecipientId).OnDelete(DeleteBehavior.Restrict);
-        notifications.HasOne<Classroom>().WithMany().HasForeignKey(notice => notice.ClassId).OnDelete(DeleteBehavior.Restrict);
-        notifications.HasOne<Post>().WithMany().HasForeignKey(notice => notice.PostId).OnDelete(DeleteBehavior.Restrict);
-        notifications.HasOne<MessageThread>().WithMany().HasForeignKey(notice => notice.ThreadId).OnDelete(DeleteBehavior.Restrict);
-        notifications.HasIndex(notice => new { notice.RecipientId, notice.PostId, notice.Summary, notice.ReminderSlot }, "IX_Notifications_ReminderSlot")
-            .IsUnique().HasFilter(""" [ReminderSlot] IS NOT NULL """);
-        notifications.ToTable(table => table.HasCheckConstraint("CK_Notifications_Destination",
-            """ (([PostId] IS NULL AND [ThreadId] IS NOT NULL) OR ([PostId] IS NOT NULL AND [ThreadId] IS NULL)) AND ([ReminderSlot] IS NULL OR [PostId] IS NOT NULL) """));
     }
 }

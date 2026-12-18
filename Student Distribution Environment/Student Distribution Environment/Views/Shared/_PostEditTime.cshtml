@@ -1,0 +1,6 @@
+@model FeedItem
+@if (Model.Post.UpdatedAt > Model.Post.CreatedAt)
+{
+    var edited = DateTime.SpecifyKind(Model.Post.UpdatedAt, DateTimeKind.Utc);
+    <span class="d-block">Edited <time datetime="@edited.ToString("O")">@ClassroomTime.Display(edited, Model.Classroom.TimeZoneId)</time></span>
+}

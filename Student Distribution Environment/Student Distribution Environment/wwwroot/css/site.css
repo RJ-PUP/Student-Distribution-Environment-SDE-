@@ -177,7 +177,7 @@ main { margin: auto; padding: 1.6rem clamp(1rem, 3vw, 2.75rem) 3rem; }
 .sidebar .nav-link[aria-current] { background: #fff; color: var(--navy); font-weight: 650; }
 .nav-link svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; gap: 1rem; }
-.topbar form { width: min(65%, 27rem); }
+.topbar form { flex: 1; min-width: 0; max-width: 27rem; }
 .topbar input { border-radius: 2rem; padding-inline: 1.2rem; }
 .account-link { font-weight: 600; white-space: nowrap; }
 .sheet,.class-link { border: 1px solid var(--line); border-radius: 14px; }
@@ -248,9 +248,7 @@ h1 { letter-spacing: -.025em; }
 .brief-post:hover { background: #deebf8; }
 .brief-post small { color: #46607b; }
 .dashboard .post-list li + li { margin-top: .5rem; }
-.dashboard .modal-body .post-list { max-height: none; }
 .account-link { white-space: normal; overflow-wrap: anywhere; text-align: right; }
-.topbar form { flex-shrink: 0; }
 html[data-size="small"] { font-size: 93.75%; }
 html[data-size="large"] { font-size: 112.5%; }
 [data-bs-theme="dark"] {
@@ -317,25 +315,28 @@ html[data-size="large"] { font-size: 112.5%; }
 .meeting-day { border-bottom: 1px solid var(--line); }
 .meeting-toggle, .schedule-editor summary { min-height: 44px; padding-block: .65rem; cursor: pointer; font-weight: 600; }
 .meeting-toggle { display: flex; align-items: center; gap: .7rem; }
-.password-field { position: relative; }
-.password-field input { padding-right: 3rem; }
-.password-field input::-ms-reveal { display: none; }
-.password-field input[type=password] + button .slash { display: none; }
-.password-toggle {
-    position: absolute; inset: 0 0 0 auto; width: 44px; border: 0; color: inherit;
-    background: transparent; border-radius: 8px; display: grid; place-items: center;
+#menu-toggle:focus-visible + label { outline: 3px solid white; }
+#signOutDialog { margin: auto; color: var(--ink); }
+#signOutDialog::backdrop { background: #091f3980; }
+.join-code { user-select: all; }
+.join-options summary { padding-block: .625rem; text-decoration: underline; text-underline-offset: .2em; }
+.join-options summary:focus-visible { outline-color: white; }
+.join-options[open] { flex-basis: 100%; }
+.account-link { max-width: 42%; overflow-wrap: anywhere; }
+@media(max-width:991px) {
+    #menu-toggle:not(:checked) ~ nav { display: none; }
+    .sidebar .navbar-toggler { display: grid; place-items: center; cursor: pointer; }
 }
-.password-toggle:hover { background: #829cb82b; }
-#noticeCount { background: #bb2445; color: white; }
-.live-notice {
-    position: fixed; right: 1rem; bottom: 1rem; z-index: 1050; width: min(22rem, 100% - 2rem);
-    background: var(--bs-body-bg); color: var(--ink); border: 1px solid var(--line);
-    box-shadow: 0 8px 24px #12284430; border-radius: .8rem; padding: .5rem .8rem;
+@media(max-width:767px) {
+    .topbar { flex-wrap: wrap; gap: .6rem; }
 }
-.live-notice form { display: flex; align-items: center; }
-.live-notice .btn { color: inherit; display: grid; flex: 1; }
-.live-notice .btn span { text-decoration: underline; }
-.live-notice .btn-close { padding: .85rem; }
+
+/* Keep the form values when switching the visible fields. */
+.meeting-day:not(:has(input:checked)) .row,
+form:has(#firstSubject:not(:checked)) #subjectFields,
+form:has(#Kind option[value="0"]:checked) :is(.task-fields,.event-fields),
+form:has(#Kind option[value="1"]:checked) :is(.announcement-fields,.event-fields),
+form:has(#Kind option[value="2"]:checked) :is(.announcement-fields,.task-fields) { display: none; }
 @media(max-width:767px) {
     .classroom-content { grid-template-columns: minmax(0, 1fr); }
     .subject-list { display: grid; gap: .3rem; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); }

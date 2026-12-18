@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Data.SqlClient;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
@@ -40,14 +39,8 @@ public class Program
         builder.Services.AddScoped<ClassroomAccess>();
         builder.Services.AddScoped<ClassroomFeed>();
         builder.Services.AddScoped<MessageAccess>();
-        builder.Services.AddScoped<ReminderService>();
         builder.Services.AddScoped<ScheduleService>();
         builder.Services.AddHostedService<ScheduleWorker>();
-        if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue("LocalDemo:AutomaticReminders", true)
-            && IsDemoDatabase(connectionString))
-        {
-            builder.Services.AddHostedService<ReminderWorker>();
-        }
 
         if (builder.Environment.IsDevelopment() && builder.Configuration["LocalDemo:KeyDirectory"] is { Length: > 0 } keyDirectory)
         {
@@ -61,31 +54,19 @@ public class Program
                 throw new InvalidOperationException("Demo commands require Development and a local SQL Server database named SDE_DataBase or starting with SDE_Test_.");
 
             await using var scope = app.Services.CreateAsyncScope();
-            switch (action)
-            {
-                case "migrate":
-                    var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database;
-                    var applied = await database.GetAppliedMigrationsAsync();
-                    if (applied.Contains("20261218083032_InitialSqlServer"))
-                    {
-                        Console.Error.WriteLine("This database uses the earlier SQL Server migrations. " +
-                            "Leave it intact and choose a fresh SDE_Test_ database as described in README.md.");
-                        Environment.ExitCode = 1;
-                        return;
-                    }
-                    await database.MigrateAsync();
-                    break;
-                case "reminders":
-                    var at = app.Configuration["sde-at"];
-                    var instant = at is null ? (DateTimeOffset?)null :
-                        DateTimeOffset.Parse(at, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
-                    var count = await scope.ServiceProvider.GetRequiredService<ReminderService>().CheckAsync(instant);
-                    Console.WriteLine($"{count} reminder(s) created.");
-                    break;
-                default:
-                    throw new InvalidOperationException("Choose migrate or reminders.");
-            }
+            if (action != "migrate")
+                throw new InvalidOperationException("The only supported action is migrate.");
 
+            var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database;
+            var applied = await database.GetAppliedMigrationsAsync();
+            if (applied.Contains("20261218083032_InitialSqlServer"))
+            {
+                Console.Error.WriteLine("This database uses the earlier SQL Server migrations. " +
+                    "Leave it intact and choose a fresh SDE_Test_ database as described in README.md.");
+                Environment.ExitCode = 1;
+                return;
+            }
+            await database.MigrateAsync();
             return;
         }
 

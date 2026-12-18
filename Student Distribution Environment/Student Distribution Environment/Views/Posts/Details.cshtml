@@ -9,7 +9,11 @@
 <p><a asp-controller="Classrooms" asp-action="Details" asp-route-id="@classroom.ClassID" asp-route-subjectId="@Model.Item.Subject.SubjectID">@classroom.ClassName · @Model.Item.Subject.SubjectName</a></p>
 <article class="sheet">
     <h1>@post.PostTitle</h1>
-    <p class="muted">@post.Kind · @Model.Author · @ClassroomTime.Display(post.CreatedAt, zone)</p>
+    <p class="muted">
+        @post.Kind · @Model.Author ·
+        <time class="d-inline-block" datetime="@DateTime.SpecifyKind(post.CreatedAt, DateTimeKind.Utc).ToString("O")">@ClassroomTime.Display(post.CreatedAt, zone)</time>
+        <partial name="_PostEditTime" model="Model.Item" />
+    </p>
     @if (post is ClassTask task) { <p><strong>Due</strong> @ClassroomTime.Display(task.DueAt, zone)</p> }
     @if (post is Announcement { UntilAt: DateTime until }) { <p><strong>Until</strong> @ClassroomTime.Display(until, zone)</p> }
     @if (post is Event entry)

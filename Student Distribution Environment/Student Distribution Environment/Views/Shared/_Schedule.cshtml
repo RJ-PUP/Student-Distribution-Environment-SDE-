@@ -6,7 +6,7 @@
         <label class="meeting-toggle">
             <input asp-for="Days[i].Selected" class="form-check-input mt-0" /> @day
         </label>
-        <div class="row g-2 pb-3" hidden="@(!Model.Days[i].Selected)">
+        <div class="row g-2 pb-3">
             <div class="col-6">
                 <label asp-for="Days[i].Start">Start</label>
                 <input asp-for="Days[i].Start" asp-format="{0:HH:mm}" type="time" class="form-control" aria-label="@day start" />

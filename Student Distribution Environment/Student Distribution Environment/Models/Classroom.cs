@@ -30,5 +30,12 @@ public class Classroom
     [Required, Display(Name = "Classroom timezone")]
     public string TimeZoneId { get; set; } = Services.ClassroomTime.DefaultZone;
 
-    public void RegenerateJoinCode() => JoinCode = RandomNumberGenerator.GetString(CodeCharacters, 7);
+    public void RegenerateJoinCode()
+    {
+        var previous = JoinCode;
+        do
+        {
+            JoinCode = RandomNumberGenerator.GetString(CodeCharacters, 7);
+        } while (JoinCode == previous);
+    }
 }
