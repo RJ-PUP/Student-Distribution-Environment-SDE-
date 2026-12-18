@@ -33,7 +33,7 @@ In Visual Studio, select **Clone a repository**. Paste this address into **Repos
 https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-.git
 ```
 
-To use the classroom changes before they reach `main`, select `feature/classroom-updates` under **Git → Manage Branches → remotes/origin**.
+Use `main` for the merged version. To test a pull request, open **Git → Manage Branches → remotes/origin** and select the source branch shown on the pull request.
 
 Already have a copy? Save your work on your branch first. Choose **Git → Fetch**, select the branch in **Git → Manage Branches**, then choose **Git → Pull**.
 
