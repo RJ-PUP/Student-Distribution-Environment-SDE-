@@ -345,58 +345,6 @@ namespace Student_Distribution_Environment.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Student_Distribution_Environment.Models.Notification", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<int>("ClassId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("PostId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ReadAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RecipientId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateOnly?>("ReminderSlot")
-                        .HasColumnType("date");
-
-                    b.Property<string>("Summary")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<Guid?>("ThreadId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ClassId");
-
-                    b.HasIndex("PostId");
-
-                    b.HasIndex("ThreadId");
-
-                    b.HasIndex(new[] { "RecipientId", "PostId", "Summary", "ReminderSlot" }, "IX_Notifications_ReminderSlot")
-                        .IsUnique()
-                        .HasFilter(" [ReminderSlot] IS NOT NULL ");
-
-                    b.ToTable("Notifications", t =>
-                        {
-                            t.HasCheckConstraint("CK_Notifications_Destination", " (([PostId] IS NULL AND [ThreadId] IS NOT NULL) OR ([PostId] IS NOT NULL AND [ThreadId] IS NULL)) AND ([ReminderSlot] IS NULL OR [PostId] IS NOT NULL) ");
-                        });
-                });
-
             modelBuilder.Entity("Student_Distribution_Environment.Models.Post", b =>
                 {
                     b.Property<int>("PostID")
@@ -657,31 +605,6 @@ namespace Student_Distribution_Environment.Migrations
                         .HasForeignKey("SenderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("Student_Distribution_Environment.Models.Notification", b =>
-                {
-                    b.HasOne("Student_Distribution_Environment.Models.Classroom", null)
-                        .WithMany()
-                        .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Student_Distribution_Environment.Models.Post", null)
-                        .WithMany()
-                        .HasForeignKey("PostId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("Student_Distribution_Environment.Models.ApplicationUser", null)
-                        .WithMany()
-                        .HasForeignKey("RecipientId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Student_Distribution_Environment.Models.MessageThread", null)
-                        .WithMany()
-                        .HasForeignKey("ThreadId")
-                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("Student_Distribution_Environment.Models.Post", b =>

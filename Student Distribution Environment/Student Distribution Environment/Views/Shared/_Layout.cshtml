@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="@(Context.Request.Cookies["theme"] == "dark" ? "dark" : "light")"
+      data-size="@(Context.Request.Cookies["textSize"] is "small" or "large" ? Context.Request.Cookies["textSize"] : "medium")">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | Student Distribution Environment</title>
-    <script src="~/js/appearance.js" asp-append-version="true"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -25,11 +25,11 @@
             </svg>
             <span>SDE<small>Student Distribution<br />Environment</small></span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav"
-                aria-controls="site-nav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <nav class="collapse navbar-collapse" id="site-nav" aria-label="Main navigation">
+        <input type="checkbox" id="menu-toggle" class="visually-hidden d-lg-none" aria-controls="site-nav" />
+        <label for="menu-toggle" class="navbar-toggler d-lg-none">
+            <span class="navbar-toggler-icon"></span><span class="visually-hidden">Main menu</span>
+        </label>
+        <nav class="navbar-collapse" id="site-nav" aria-label="Main navigation">
             @if (signedIn)
             {
                 <ul class="navbar-nav">
@@ -48,11 +48,6 @@
                     <li><a class="nav-link" asp-area="" asp-controller="Messages" asp-action="Index"
                         aria-current="@(controller == "Messages" ? "page" : null)">
                         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v14H2ZM2 5l10 8L22 5"/></svg>Messages
-                    </a></li>
-                    <li><a class="nav-link" asp-area="" asp-controller="Notifications" asp-action="Index"
-                        aria-current="@(controller == "Notifications" ? "page" : null)">
-                        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4ZM10 21h4"/></svg>Notifications
-                        <span id="noticeCount" class="badge rounded-pill ms-auto" hidden></span>
                     </a></li>
                     <li><a class="nav-link" asp-area="" asp-controller="Posts" asp-action="Archive"
                         aria-current="@(controller == "Posts" && action == "Archive" ? "page" : null)">
@@ -79,36 +74,6 @@
         }
         @RenderBody()
     </main>
-    @if (signedIn)
-    {
-        <div class="live-notice" hidden>
-            <form asp-area="" asp-controller="Notifications" asp-action="Read" method="post">
-                <input type="hidden" name="id" />
-                <button name="open" value="true" class="btn text-start">
-                    <strong role="status" aria-atomic="true"></strong>
-                    <span>Open</span>
-                </button>
-                <button type="button" class="btn-close" aria-label="Dismiss notification"></button>
-            </form>
-        </div>
-        <script src="~/js/notifications.js" asp-append-version="true" defer
-                data-live="@Url.Action("Live", "Notifications", new { area = "" })"
-                data-user="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value"></script>
-        <div class="modal fade" id="signOutDialog" tabindex="-1" aria-labelledby="signOutTitle">
-            <div class="modal-dialog modal-dialog-centered modal-sm">
-                <div class="modal-content p-4 text-center">
-                    <h2 id="signOutTitle">Sign out of SDE?</h2>
-                    <div class="actions justify-content-center mt-3">
-                        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button class="btn btn-primary" form="signOutForm">Sign out</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    @{ IgnoreSection("Scripts"); }
 </body>
 </html>

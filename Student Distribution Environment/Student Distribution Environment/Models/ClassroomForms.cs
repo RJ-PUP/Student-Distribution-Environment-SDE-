@@ -10,6 +10,7 @@ public class CreateClassroomForm
     [StringLength(1000), Display(Name = "Description (optional)")]
     public string? Description { get; set; }
 
+    public bool AddSubject { get; set; }
     public SubjectForm? FirstSubject { get; set; }
 }
 

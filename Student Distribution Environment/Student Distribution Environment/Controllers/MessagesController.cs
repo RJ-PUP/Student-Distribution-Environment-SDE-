@@ -14,7 +14,7 @@ public class MessagesController(ApplicationDbContext db, ClassroomAccess access,
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
         var rows = await (
             from thread in messages.VisibleTo(UserId).AsNoTracking()
@@ -36,8 +36,15 @@ public class MessagesController(ApplicationDbContext db, ClassroomAccess access,
             orderby classroom.ClassName
             select new ClassroomRow(classroom.ClassID, classroom.ClassName, null, member.UserRole)).ToListAsync();
 
-        return View(rows.Select(row => new ThreadSummary(row.Id, row.ClassName,
-            row.First is null ? "Anonymous student" : Name(row.First, row.Middle, row.Last), row.LastMessageAt)).ToList());
+        var threads = rows.Select(row => new ThreadSummary(row.Id, row.ClassName,
+            row.First is null ? "Anonymous student" : Name(row.First, row.Middle, row.Last), row.LastMessageAt));
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            threads = threads.Where(t => t.OtherParticipant.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                t.Classroom.Contains(term, StringComparison.OrdinalIgnoreCase));
+        }
+        return View(threads.ToList());
     }
 
     [HttpGet]
@@ -69,8 +76,6 @@ public class MessagesController(ApplicationDbContext db, ClassroomAccess access,
         };
         db.MessageThreads.Add(thread);
         db.Messages.Add(new ClassroomMessage { ThreadId = thread.Id, Body = input.Body.Trim(), SentAt = now });
-        db.Notifications.Add(Notification.ForThread(input.Recipient, id, thread.Id,
-            thread.IsAnonymous ? "New anonymous question" : "New classroom message", now));
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return RedirectToAction(nameof(Thread), new { id = thread.Id });
@@ -104,8 +109,6 @@ public class MessagesController(ApplicationDbContext db, ClassroomAccess access,
             ThreadId = thread.Id, FromRepresentative = fromRepresentative, Body = input.Body.Trim(), SentAt = now
         });
         thread.LastMessageAt = now;
-        db.Notifications.Add(Notification.ForThread(fromRepresentative ? thread.SenderId : thread.RepresentativeId,
-            thread.ClassId, thread.Id, "New classroom reply", now));
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return RedirectToAction(nameof(Thread), new { id });

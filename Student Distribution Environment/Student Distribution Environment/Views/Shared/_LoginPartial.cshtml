@@ -6,9 +6,14 @@
 {
     <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index">Settings</a></li>
     <li class="nav-item">
+        <button class="nav-link" type="button" popovertarget="signOutDialog">Sign out</button>
         <form id="signOutForm" method="post" asp-area="Identity" asp-page="/Account/Logout"
               asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button class="btn btn-link nav-link" type="submit" id="signOutButton">Sign out</button>
+            <div id="signOutDialog" popover class="sheet text-center">
+                <h2>Sign out of SDE?</h2>
+                <button type="button" class="btn btn-outline-secondary" popovertarget="signOutDialog">Cancel</button>
+                <button class="btn btn-primary" type="submit">Sign out</button>
+            </div>
         </form>
     </li>
 }

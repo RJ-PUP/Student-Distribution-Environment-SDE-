@@ -67,7 +67,6 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
         Apply(post, input, classroom.TimeZoneId, now);
         db.Posts.Add(post);
         await db.SaveChangesAsync();
-        await NotifyAnnouncementAsync(post, classroom.ClassID, now, false);
         await transaction.CommitAsync();
         TempData["Status"] = "Post published.";
         return RedirectToAction(nameof(Details), new { id = post.PostID });
@@ -119,7 +118,6 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
 
         var now = clock.GetUtcNow().UtcDateTime;
         Apply(item.Post, input, item.Classroom.TimeZoneId, now);
-        await NotifyAnnouncementAsync(item.Post, item.Classroom.ClassID, now, true);
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         TempData["Status"] = "Post updated.";
@@ -269,16 +267,5 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
                 entry.Location = input.Location!.Trim();
                 break;
         }
-    }
-
-    private async Task NotifyAnnouncementAsync(Post post, int classId, DateTime now, bool updated)
-    {
-        if (post is not Announcement)
-            return;
-        var recipients = await db.ClassroomMembers.Where(member => member.ClassID == classId && member.UserID != UserId)
-            .Select(member => member.UserID).ToListAsync();
-        db.Notifications.AddRange(recipients.Select(recipient =>
-            Notification.ForPost(recipient, classId, post.PostID, updated ? "Announcement updated" : "New announcement", now)));
-        await db.SaveChangesAsync();
     }
 }

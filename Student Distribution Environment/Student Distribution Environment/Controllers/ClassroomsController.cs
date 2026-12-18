@@ -14,14 +14,23 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? q)
     {
         var subjects = await (from subject in db.Subjects.AsNoTracking()
             join membership in access.ActiveMemberships(UserId) on subject.ClassID equals membership.ClassID
             orderby subject.SubjectName, subject.SubjectID
             select subject).ToListAsync();
         ViewData["Subjects"] = subjects.ToLookup(s => s.ClassID);
-        return View(await access.ClassesFor(UserId).ToListAsync());
+        var classes = await access.ClassesFor(UserId).ToListAsync();
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var term = q.Trim();
+            bool Match(string? value) => value?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+            var matches = subjects.Where(s => Match(s.SubjectName) || Match(s.SubjectCode))
+                .Select(s => s.ClassID).ToHashSet();
+            classes = classes.Where(c => Match(c.Name) || Match(c.Description) || matches.Contains(c.Id)).ToList();
+        }
+        return View(classes);
     }
 
     [HttpGet]
@@ -30,6 +39,18 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
     [HttpPost]
     public async Task<IActionResult> Create(CreateClassroomForm input)
     {
+        // Browsers submit the optional subject fields even when the checkbox is off.
+        if (!input.AddSubject)
+        {
+            input.FirstSubject = null;
+            foreach (var field in ModelState.FindKeysWithPrefix(nameof(input.FirstSubject)).ToArray())
+                ModelState.Remove(field.Key);
+        }
+        else if (input.FirstSubject is null)
+        {
+            ModelState.AddModelError(nameof(input.FirstSubject), "Enter a subject name and code.");
+        }
+
         if (!ModelState.IsValid)
             return View(input);
 

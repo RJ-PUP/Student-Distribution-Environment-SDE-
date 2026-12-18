@@ -9,6 +9,7 @@
     var greeting = today.Hour < 12 ? "Good morning" : today.Hour < 18 ? "Good afternoon" : "Good evening";
     var tasks = Model.Tasks;
     var updates = Model.Updates;
+    var showAll = Context.Request.Query["updates"] == "all";
 }
 
 @if (User.Identity?.IsAuthenticated != true)
@@ -58,7 +59,7 @@ else
                 <p class="mb-0">@tasks.Count active @(tasks.Count == 1 ? "task" : "tasks") across @Model.Classes.Count @(Model.Classes.Count == 1 ? "class" : "classes")</p>
             </section>
             <nav class="shortcuts" aria-label="Quick actions">
-                <a asp-controller="Classrooms" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog"><strong>＋</strong>Join class</a>
+                <a asp-controller="Classrooms" asp-action="Index" asp-route-join="true" asp-fragment="joinDialog"><strong>＋</strong>Join class</a>
                 <a asp-controller="Classrooms" asp-action="Create"><strong>▤</strong>Create class</a>
                 <a asp-controller="Messages" asp-action="Index"><strong>✉</strong>Messages</a>
                 <a asp-action="Index" asp-route-view="tasks"><strong>@tasks.Count</strong>My Tasks</a>
@@ -78,26 +79,15 @@ else
         <section class="sheet" id="announcements">
             <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-1">
                 <h2>Announcements and events</h2>
-                @if (updates.Count > 0)
+                @if (updates.Count > 3)
                 {
-                    <button class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#updatesDialog">View all</button>
+                    <a asp-action="Index" asp-route-updates="@(showAll ? null : "all")" asp-fragment="announcements">@(showAll ? "Show less" : "View all")</a>
                 }
             </div>
             @if (updates.Count == 0) { <p class="muted mb-0">No active announcements or events.</p> }
             else
             {
-                <partial name="_DashboardList" model="new FeedList(updates.Take(3).ToList())" />
-                <div class="modal fade" id="updatesDialog" tabindex="-1" aria-labelledby="updatesTitle">
-                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h2 id="updatesTitle" class="mb-0">Announcements and events</h2>
-                                <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body"><partial name="_DashboardList" model="new FeedList(updates)" /></div>
-                        </div>
-                    </div>
-                </div>
+                <partial name="_DashboardList" model="new FeedList(showAll ? updates : updates.Take(3).ToList())" />
             }
         </section>
         <section class="sheet" id="tasks">
@@ -113,7 +103,7 @@ else
             </div>
             @if (Model.Classes.Count == 0)
             {
-                <p class="sheet">You haven’t joined a classroom yet. <a asp-controller="Classrooms" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog">Join classroom</a> with a code or <a asp-controller="Classrooms" asp-action="Create">Create classroom</a>.</p>
+                <p class="sheet">You haven’t joined a classroom yet. <a asp-controller="Classrooms" asp-action="Index" asp-route-join="true" asp-fragment="joinDialog">Join classroom</a> with a code or <a asp-controller="Classrooms" asp-action="Create">Create classroom</a>.</p>
             }
             <div class="myclasses-grid">
                 @foreach (var classroom in Model.Classes.Take(4))
