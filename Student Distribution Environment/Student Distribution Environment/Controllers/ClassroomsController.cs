@@ -10,11 +10,19 @@ namespace Student_Distribution_Environment.Controllers;
 
 [Authorize]
 [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
-public class ClassroomsController(ApplicationDbContext db, ClassroomAccess access, ClassroomFeed feed, TimeProvider clock) : Controller
+public class ClassroomsController(ApplicationDbContext db, ClassroomAccess access, ClassroomFeed feed, ScheduleService schedules, TimeProvider clock) : Controller
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-    public async Task<IActionResult> Index() => View(await access.ClassesFor(UserId).ToListAsync());
+    public async Task<IActionResult> Index()
+    {
+        var subjects = await (from subject in db.Subjects.AsNoTracking()
+            join membership in access.ActiveMemberships(UserId) on subject.ClassID equals membership.ClassID
+            orderby subject.SubjectName, subject.SubjectID
+            select subject).ToListAsync();
+        ViewData["Subjects"] = subjects.ToLookup(s => s.ClassID);
+        return View(await access.ClassesFor(UserId).ToListAsync());
+    }
 
     [HttpGet]
     public IActionResult Create() => View(new CreateClassroomForm());
@@ -22,8 +30,6 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
     [HttpPost]
     public async Task<IActionResult> Create(CreateClassroomForm input)
     {
-        if (ModelState.IsValid && !ClassroomTime.TryZone(input.TimeZoneId.Trim(), out _))
-            ModelState.AddModelError(nameof(input.TimeZoneId), "Enter a valid timezone, such as Asia/Manila.");
         if (!ModelState.IsValid)
             return View(input);
 
@@ -31,12 +37,14 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         for (var attempt = 0; attempt < attempts; attempt++)
         {
             await using var transaction = await db.Database.BeginTransactionAsync();
-            var classroom = new Classroom(input.Name.Trim(), input.Description?.Trim()) { TimeZoneId = input.TimeZoneId.Trim() };
+            var classroom = new Classroom(input.Name.Trim(), input.Description?.Trim());
             db.Classrooms.Add(classroom);
             try
             {
                 await db.SaveChangesAsync();
                 db.ClassroomMembers.Add(new ClassroomMember(UserId, classroom.ClassID, ClassroomRoles.Owner));
+                if (input.FirstSubject != null)
+                    await schedules.CreateSubjectAsync(classroom.ClassID, UserId, input.FirstSubject);
                 await db.SaveChangesAsync();
                 await transaction.CommitAsync();
                 TempData["Status"] = "Classroom created.";
@@ -54,13 +62,38 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
     }
 
     [HttpGet]
-    public IActionResult Join() => View(new JoinClassroomForm());
+    public async Task<IActionResult> Edit(int id)
+    {
+        if (!ClassroomRoles.CanManageMembers(await access.RoleAsync(id, UserId))) return NotFound();
+        var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+        ViewData["ClassId"] = id;
+        return View("Create", new CreateClassroomForm { Name = classroom.ClassName, Description = classroom.ClassDescription });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, CreateClassroomForm input)
+    {
+        await using var transaction = await access.LockAsync(id);
+        if (!ClassroomRoles.CanManageMembers(await access.RoleAsync(id, UserId))) return NotFound();
+        ViewData["ClassId"] = id;
+        if (!ModelState.IsValid) return View("Create", input);
+
+        var classroom = await db.Classrooms.SingleAsync(c => c.ClassID == id);
+        classroom.ClassName = input.Name.Trim();
+        classroom.ClassDescription = input.Description?.Trim();
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        TempData["Status"] = "Classroom updated.";
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult Join() => RedirectToAction(nameof(Index), new { join = true });
 
     [HttpPost]
     public async Task<IActionResult> Join(JoinClassroomForm input)
     {
-        if (!ModelState.IsValid)
-            return View(input);
+        if (!ModelState.IsValid) return InvalidCode();
 
         // Join codes must match exactly even on case-insensitive SQL Server instances.
         var code = input.Code.Trim();
@@ -68,11 +101,11 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
             EF.Functions.Collate(c.JoinCode, "Latin1_General_100_BIN2") == code)
             .Select(c => (int?)c.ClassID).SingleOrDefaultAsync();
         if (id is null)
-            return InvalidCode(input);
+            return InvalidCode();
 
         await using var transaction = await access.LockAsync(id.Value);
         if (!await db.Classrooms.AnyAsync(c => c.ClassID == id && c.DeletedAt == null))
-            return InvalidCode(input);
+            return InvalidCode();
 
         if (await db.ClassroomMembers.FindAsync(UserId, id.Value) is null)
         {
@@ -85,10 +118,10 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         return RedirectToAction(nameof(Details), new { id });
     }
 
-    private IActionResult InvalidCode(JoinClassroomForm input)
+    private IActionResult InvalidCode()
     {
-        ModelState.AddModelError(nameof(input.Code), "That code could not be found. Check the characters and try again.");
-        return View(nameof(Join), input);
+        TempData["JoinError"] = "Check your join code and try again. It must match exactly.";
+        return RedirectToAction(nameof(Index), new { join = true });
     }
 
     public async Task<IActionResult> Details(int id, int? subjectId)
@@ -110,7 +143,17 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         var active = feed.ForUser(UserId).Where(item => item.Classroom.ClassID == id && item.ArchivedAt == null);
         if (selected is not null)
             active = active.Where(item => item.Subject.SubjectID == selected.SubjectID);
-        var items = await active.OrderByDescending(item => item.Post.CreatedAt).ThenByDescending(item => item.Post.PostID).ToListAsync();
+        var items = await active.OrderBy(item => item.Post is Event && ((Event)item.Post).ScheduleWeek != null ? 1 : 0)
+            .ThenBy(item => item.Post is Event && ((Event)item.Post).ScheduleWeek != null ? ((Event)item.Post).StartsAt : (DateTime?)null)
+            .ThenByDescending(item => item.Post.CreatedAt).ThenByDescending(item => item.Post.PostID).ToListAsync();
+        if (selected != null)
+        {
+            var monday = ScheduleService.Monday(clock.GetUtcNow().UtcDateTime, classroom.TimeZoneId);
+            ViewData["Monday"] = monday;
+            ViewData["Plans"] = await db.Schedules.Include(s => s.Meetings)
+                .Where(s => s.SubjectID == selected.SubjectID &&
+                    (s.WeekOf == null || s.WeekOf == monday || s.WeekOf == monday.AddDays(7))).ToListAsync();
+        }
         return View(new ClassroomPage(classroom, role, UserId, subjects, items, selected));
     }
 

@@ -1,0 +1,24 @@
+@model ScheduleForm
+@for (var i = 0; i < Model.Days.Length; i++)
+{
+    var day = ScheduleForm.Day(i);
+    <div class="meeting-day">
+        <label class="meeting-toggle">
+            <input asp-for="Days[i].Selected" class="form-check-input mt-0" /> @day
+        </label>
+        <div class="row g-2 pb-3" hidden="@(!Model.Days[i].Selected)">
+            <div class="col-6">
+                <label asp-for="Days[i].Start">Start</label>
+                <input asp-for="Days[i].Start" asp-format="{0:HH:mm}" type="time" class="form-control" aria-label="@day start" />
+            </div>
+            <div class="col-6">
+                <label asp-for="Days[i].End">End</label>
+                <input asp-for="Days[i].End" asp-format="{0:HH:mm}" type="time" class="form-control" aria-label="@day end" />
+            </div>
+            <div class="col-12">
+                <label asp-for="Days[i].Room">Room or link (optional)</label>
+                <input asp-for="Days[i].Room" class="form-control" aria-label="@day room" />
+            </div>
+        </div>
+    </div>
+}

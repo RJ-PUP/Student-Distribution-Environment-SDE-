@@ -24,7 +24,6 @@
         }
         <div class="field"><label asp-for="Title"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title"></span></div>
         <div class="field"><label asp-for="Content"></label><textarea asp-for="Content" rows="5" class="form-control"></textarea><span asp-validation-for="Content"></span></div>
-        <p class="muted" data-post-date-hint>Times use @classroom.TimeZoneId.</p>
         @if (postId is null || Model.Kind == PostKind.Announcement)
         {
             <div data-post-fields="@((int)PostKind.Announcement)">

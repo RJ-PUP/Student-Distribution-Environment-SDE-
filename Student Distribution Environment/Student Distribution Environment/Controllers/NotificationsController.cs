@@ -18,11 +18,26 @@ public class NotificationsController(ApplicationDbContext db, ClassroomAccess ac
     private IQueryable<Notification> Inbox() =>
         from notice in db.Notifications
         join member in access.ActiveMemberships(UserId) on notice.ClassId equals member.ClassID
-        where notice.RecipientId == UserId
+        where notice.RecipientId == UserId &&
+            (notice.ThreadId == null || messages.VisibleTo(UserId).Any(t => t.Id == notice.ThreadId))
         select notice;
 
-    public async Task<IActionResult> Index() => View(await Inbox().OrderBy(notice => notice.ReadAt != null)
-        .ThenByDescending(notice => notice.CreatedAt).ThenByDescending(notice => notice.Id).ToListAsync());
+    [HttpGet]
+    public async Task<IActionResult> Live()
+    {
+        var unread = Inbox().Where(n => n.ReadAt == null);
+        var latest = await unread.OrderByDescending(n => n.Id)
+            .Select(n => new { n.Id, n.Summary, Count = unread.Count() }).FirstOrDefaultAsync();
+        return Json(new { user = UserId, count = latest?.Count ?? 0, id = latest?.Id ?? 0, summary = latest?.Summary });
+    }
+
+    public async Task<IActionResult> Index(bool listOnly = false)
+    {
+        var notices = await Inbox().OrderBy(n => n.ReadAt != null)
+            .ThenByDescending(n => n.CreatedAt).ThenByDescending(n => n.Id).ToListAsync();
+        if (listOnly) return PartialView("_Inbox", notices);
+        return View(notices);
+    }
 
     [HttpPost]
     public async Task<IActionResult> Read(long id, bool open)

@@ -4,9 +4,6 @@ public static class ClassroomTime
 {
     public const string DefaultZone = "Asia/Manila";
 
-    public static bool TryZone(string id, out TimeZoneInfo? zone) =>
-        TimeZoneInfo.TryFindSystemTimeZoneById(id, out zone);
-
     public static DateTime Local(DateTime utc, string zone) =>
         TimeZoneInfo.ConvertTimeFromUtc(utc, TimeZoneInfo.FindSystemTimeZoneById(zone));
 
@@ -21,7 +18,7 @@ public static class ClassroomTime
             ? null : TimeZoneInfo.ConvertTimeToUtc(local, zone);
     }
 
-    public static string Display(DateTime utc, string zone) => $"{Local(utc, zone):MMM d, yyyy h:mm tt} ({zone})";
+    public static string Display(DateTime utc, string zone) => $"{Local(utc, zone):MMM d, yyyy h:mm tt}";
 
     public static string? ReminderKind(DateTime due, DateTime now, string zone)
     {

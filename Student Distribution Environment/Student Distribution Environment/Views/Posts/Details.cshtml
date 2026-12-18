@@ -1,4 +1,5 @@
 @model PostDetails
+@inject TimeProvider Clock
 @{
     var post = Model.Item.Post;
     var classroom = Model.Item.Classroom;
@@ -13,7 +14,7 @@
     @if (post is Announcement { UntilAt: DateTime until }) { <p><strong>Until</strong> @ClassroomTime.Display(until, zone)</p> }
     @if (post is Event entry)
     {
-        <p><strong>Location</strong> @entry.Location</p>
+        @if (!string.IsNullOrEmpty(entry.Location)) { <p><strong>Location</strong> @entry.Location</p> }
         <p><strong>Starts</strong> @ClassroomTime.Display(entry.StartsAt, zone)</p>
         @if (entry.EndsAt is DateTime end) { <p><strong>Ends</strong> @ClassroomTime.Display(end, zone)</p> }
     }
@@ -23,7 +24,15 @@
             <input type="hidden" name="archive" value="@(Model.Item.ArchivedAt is null ? "true" : "false")" />
             <button class="btn btn-outline-secondary">@(Model.Item.ArchivedAt is null ? "Archive for me" : "Restore")</button>
         </form>
-        @if (Model.CanManage)
+        @if (Model.CanManage && post is Event { ScheduleWeek: DateOnly week })
+        {
+            @if (week >= ScheduleService.Monday(Clock.GetUtcNow().UtcDateTime, zone))
+            {
+            <a class="btn btn-primary" asp-controller="Subjects" asp-action="Week" asp-route-id="@post.SubjectID"
+               asp-route-week="@week.ToString("yyyy-MM-dd")">Change this week</a>
+            }
+        }
+        else if (Model.CanManage)
         {
             <a class="btn btn-primary" asp-action="Edit" asp-route-id="@post.PostID">Edit post</a>
             <form asp-action="Remove" asp-route-id="@post.PostID" method="post">

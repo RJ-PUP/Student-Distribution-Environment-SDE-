@@ -11,6 +11,11 @@
                     {
                         <span> · @ClassroomTime.Local(task.DueAt, item.Classroom.TimeZoneId).ToString("MMM d, h:mm tt")</span>
                     }
+                    else if (item.Post is Event entry)
+                    {
+                        <span> · @ClassroomTime.Local(entry.StartsAt, item.Classroom.TimeZoneId).ToString("ddd, MMM d, h:mm tt")</span>
+                        @if (!string.IsNullOrEmpty(entry.Location)) { <span> · @entry.Location</span> }
+                    }
                     else
                     {
                         <span> · @item.Post.Kind</span>

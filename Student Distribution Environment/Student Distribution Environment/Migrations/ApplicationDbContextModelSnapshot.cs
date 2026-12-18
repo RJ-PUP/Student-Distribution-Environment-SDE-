@@ -100,6 +100,11 @@ namespace Student_Distribution_Environment.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<bool>("AutoArchive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
@@ -271,6 +276,38 @@ namespace Student_Distribution_Environment.Migrations
                     b.ToTable("Messages");
                 });
 
+            modelBuilder.Entity("Student_Distribution_Environment.Models.Meeting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Day")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("End")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Room")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("ScheduleId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("Start")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ScheduleId", "Day")
+                        .IsUnique();
+
+                    b.ToTable("Meeting");
+                });
+
             modelBuilder.Entity("Student_Distribution_Environment.Models.MessageThread", b =>
                 {
                     b.Property<Guid>("Id")
@@ -424,6 +461,9 @@ namespace Student_Distribution_Environment.Migrations
                     b.Property<bool>("IsArchived")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("RestoredForEnd")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("UserId", "PostID");
 
                     b.HasIndex("PostID");
@@ -472,6 +512,28 @@ namespace Student_Distribution_Environment.Migrations
                     b.ToTable("Subjects");
                 });
 
+            modelBuilder.Entity("Student_Distribution_Environment.Models.WeeklySchedule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("SubjectID")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("WeekOf")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectID", "WeekOf")
+                        .IsUnique();
+
+                    b.ToTable("Schedules");
+                });
+
             modelBuilder.Entity("Student_Distribution_Environment.Models.Announcement", b =>
                 {
                     b.HasBaseType("Student_Distribution_Environment.Models.Post");
@@ -503,8 +565,15 @@ namespace Student_Distribution_Environment.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateOnly?>("ScheduleWeek")
+                        .HasColumnType("date");
+
                     b.Property<DateTime>("StartsAt")
                         .HasColumnType("datetime2");
+
+                    b.HasIndex("SubjectID", "ScheduleWeek", "StartsAt")
+                        .IsUnique()
+                        .HasFilter("[ScheduleWeek] IS NOT NULL AND [RemovedAt] IS NULL");
 
                     b.HasDiscriminator().HasValue("Event");
                 });
@@ -557,6 +626,15 @@ namespace Student_Distribution_Environment.Migrations
                         .WithMany()
                         .HasForeignKey("ThreadId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Student_Distribution_Environment.Models.Meeting", b =>
+                {
+                    b.HasOne("Student_Distribution_Environment.Models.WeeklySchedule", null)
+                        .WithMany("Meetings")
+                        .HasForeignKey("ScheduleId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -649,6 +727,20 @@ namespace Student_Distribution_Environment.Migrations
                         .HasForeignKey("CreatorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Student_Distribution_Environment.Models.WeeklySchedule", b =>
+                {
+                    b.HasOne("Student_Distribution_Environment.Models.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Student_Distribution_Environment.Models.WeeklySchedule", b =>
+                {
+                    b.Navigation("Meetings");
                 });
 #pragma warning restore 612, 618
         }

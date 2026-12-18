@@ -33,7 +33,7 @@ else if (taskView)
     var visible = tasks.Where(item => TaskFilter.Matches((ClassTask)item.Post, now, item.Classroom.TimeZoneId, filter)).ToList();
 
     <h1>My Tasks</h1>
-    <p class="muted">Deadlines use each classroom’s local time. Archived tasks are in <a asp-controller="Posts" asp-action="Archive">Archive</a>.</p>
+    <p class="muted">Check expired tasks and your automatic archive setting in <a asp-controller="Posts" asp-action="Archive">Archive</a>.</p>
     <nav class="actions mb-3" aria-label="Filter tasks">
         @foreach (var option in options)
         {
@@ -50,21 +50,7 @@ else if (taskView)
 }
 else
 {
-    <div class="modal fade" id="joinDialog" tabindex="-1" aria-labelledby="joinTitle">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content p-4">
-                <div class="d-flex justify-content-between">
-                    <h2 id="joinTitle">Join classroom</h2>
-                    <button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form asp-controller="Classrooms" asp-action="Join" method="post">
-                    <label class="form-label" for="joinCode">Enter the code from your representative.</label>
-                    <input class="form-control mb-3" name="Code" id="joinCode" required autocomplete="off" />
-                    <button class="btn btn-primary">Join classroom</button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <partial name="_JoinDialog" />
     <div class="dashboard">
         <div class="intro">
             <section class="greeting">
@@ -127,7 +113,7 @@ else
             </div>
             @if (Model.Classes.Count == 0)
             {
-                <p class="sheet">You haven’t joined a classroom yet. <a asp-controller="Classrooms" asp-action="Join">Join classroom</a> with a code or <a asp-controller="Classrooms" asp-action="Create">Create classroom</a>.</p>
+                <p class="sheet">You haven’t joined a classroom yet. <a asp-controller="Classrooms" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog">Join classroom</a> with a code or <a asp-controller="Classrooms" asp-action="Create">Create classroom</a>.</p>
             }
             <div class="myclasses-grid">
                 @foreach (var classroom in Model.Classes.Take(4))

@@ -22,7 +22,10 @@ public class HomeController(ApplicationDbContext db, ClassroomAccess access, Cla
             .OrderByDescending(item => item.Post.CreatedAt).ThenByDescending(item => item.Post.PostID).ToListAsync();
         var tasks = active.Where(item => item.Post is ClassTask)
             .OrderBy(item => ((ClassTask)item.Post).DueAt).ThenBy(item => item.Post.PostID).ToList();
-        var updates = active.Where(item => item.Post is not ClassTask).ToList();
+        var updates = active.Where(item => item.Post is not ClassTask)
+            .OrderBy(item => item.Post is Event { ScheduleWeek: not null })
+            .ThenBy(item => item.Post is Event { ScheduleWeek: not null } meeting ? meeting.StartsAt : DateTime.MinValue)
+            .ToList();
 
         return View(new DashboardPage(account?.FullName, classes, tasks, updates));
     }

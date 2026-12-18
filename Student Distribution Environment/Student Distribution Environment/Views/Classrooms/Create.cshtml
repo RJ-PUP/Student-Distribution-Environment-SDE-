@@ -1,8 +1,11 @@
 @model CreateClassroomForm
-@{ ViewData["Title"] = "Create classroom"; }
+@{
+    var id = ViewData["ClassId"] as int?;
+    ViewData["Title"] = id == null ? "Create classroom" : "Edit classroom";
+}
 <section class="sheet form-sheet">
-    <h1>Create classroom</h1>
-    <form asp-action="Create" method="post">
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="@(id == null ? "Create" : "Edit")" asp-route-id="@id" method="post">
         <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
         <div class="field">
             <label asp-for="Name"></label><input asp-for="Name" class="form-control" />
@@ -12,11 +15,20 @@
             <label asp-for="Description"></label><textarea asp-for="Description" rows="3" class="form-control"></textarea>
             <span asp-validation-for="Description"></span>
         </div>
-        <div class="field">
-            <label asp-for="TimeZoneId"></label><input asp-for="TimeZoneId" class="form-control" aria-describedby="timezone-help" />
-            <div id="timezone-help" class="form-text">For classes in the Philippines, use Asia/Manila.</div>
-            <span asp-validation-for="TimeZoneId"></span>
+        @if (id == null)
+        {
+            <div class="form-check mb-3">
+                <input type="checkbox" class="form-check-input" id="firstSubject" checked="@(Model.FirstSubject != null)" />
+                <label for="firstSubject" class="form-check-label">Add a subject and its weekly schedule</label>
+            </div>
+            <fieldset id="subjectFields" disabled="@(Model.FirstSubject == null)" hidden="@(Model.FirstSubject == null)">
+                <partial name="_SubjectFields" model="@(Model.FirstSubject ?? new SubjectForm())"
+                         view-data='new ViewDataDictionary(ViewData) { TemplateInfo = { HtmlFieldPrefix = "FirstSubject" } }' />
+            </fieldset>
+        }
+        <div class="actions">
+            <button class="btn btn-primary">@(id == null ? "Create classroom" : "Save changes")</button>
+            <a asp-action="@(id == null ? "Index" : "Details")" asp-route-id="@id">Cancel</a>
         </div>
-        <div class="actions"><button class="btn btn-primary">Create classroom</button><a asp-action="Index">Cancel</a></div>
     </form>
 </section>

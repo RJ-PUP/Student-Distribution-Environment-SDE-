@@ -29,15 +29,16 @@ public class ReminderService(ApplicationDbContext db, ClassroomAccess access, Ti
                 select new { task.PostID, task.DueAt }).ToListAsync(cancellationToken);
             var zone = classroom.TimeZoneId;
             var slot = DateOnly.FromDateTime(ClassroomTime.Local(now, zone));
-            var recipients = await db.ClassroomMembers.Where(member => member.ClassID == id)
-                .Select(member => member.UserID).ToListAsync(cancellationToken);
-            var archived = (await (
+            var recipients = await (from member in db.ClassroomMembers
+                join user in db.Users on member.UserID equals user.Id
+                where member.ClassID == id
+                select new { user.Id, user.AutoArchive }).ToListAsync(cancellationToken);
+            var statuses = await (
                 from status in db.PostStatuses
                 join task in db.Posts.OfType<ClassTask>() on status.PostID equals task.PostID
                 join subject in db.Subjects on task.SubjectID equals subject.SubjectID
-                where subject.ClassID == id && status.IsArchived
-                select new { status.UserId, status.PostID }).ToListAsync(cancellationToken))
-                .Select(row => (row.UserId, row.PostID)).ToHashSet();
+                where subject.ClassID == id
+                select status).ToDictionaryAsync(s => (s.UserId, s.PostID), cancellationToken);
             var sent = (await db.Notifications.Where(item => item.ClassId == id && item.ReminderSlot == slot)
                 .Select(item => new { item.RecipientId, item.PostId, item.Summary }).ToListAsync(cancellationToken))
                 .Select(item => (item.RecipientId, item.PostId, item.Summary)).ToHashSet();
@@ -50,10 +51,12 @@ public class ReminderService(ApplicationDbContext db, ClassroomAccess access, Ti
 
                 foreach (var recipient in recipients)
                 {
-                    if (archived.Contains((recipient, task.PostID)) || sent.Contains((recipient, task.PostID, kind)))
+                    statuses.TryGetValue((recipient.Id, task.PostID), out var status);
+                    if (status?.IsArchived == true || sent.Contains((recipient.Id, task.PostID, kind))
+                        || recipient.AutoArchive && task.DueAt <= now && status?.RestoredForEnd != task.DueAt)
                         continue;
 
-                    var notice = Notification.ForPost(recipient, id, task.PostID, kind, now);
+                    var notice = Notification.ForPost(recipient.Id, id, task.PostID, kind, now);
                     notice.ReminderSlot = slot;
                     db.Notifications.Add(notice);
                     count++;

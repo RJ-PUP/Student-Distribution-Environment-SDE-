@@ -1,6 +1,14 @@
 @model IReadOnlyList<FeedItem>
 @{ ViewData["Title"] = "My archive"; }
 <h1>My archive</h1>
+<form asp-action="AutoArchive" method="post" class="sheet mb-3">
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" name="enabled" id="autoArchive" value="true" checked="@(ViewData["AutoArchive"] is true)" />
+        <label class="form-check-label fw-semibold" for="autoArchive">Automatically archive expired posts</label>
+    </div>
+    <p class="muted mt-2">Move tasks here at the deadline and events and announcements at their end time. Restore keeps a post active for you. Turning this off keeps your manual archives.</p>
+    <button class="btn btn-outline-secondary">Save preference</button>
+</form>
 <section class="sheet">
     @if (Model.Count == 0)
     {

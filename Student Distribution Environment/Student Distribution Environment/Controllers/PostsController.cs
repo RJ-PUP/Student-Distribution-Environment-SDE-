@@ -23,7 +23,8 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
         var user = await db.Users.FindAsync(item.Post.AuthorId);
         var role = await access.RoleAsync(item.Classroom.ClassID, UserId);
         return View(new PostDetails(item, user?.FullName ?? "Class member",
-            ClassroomRoles.CanManageSubject(role, UserId, item.Subject.CreatorId)));
+            item.Post is Event { ScheduleWeek: not null } ? ClassroomRoles.IsRepresentative(role) :
+                ClassroomRoles.CanManageSubject(role, UserId, item.Subject.CreatorId)));
     }
 
     [HttpGet]
@@ -76,7 +77,7 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
     public async Task<IActionResult> Edit(int id)
     {
         var item = await feed.ForUser(UserId).SingleOrDefaultAsync(row => row.Post.PostID == id);
-        if (item is null || !await CanManageAsync(item.Subject))
+        if (item is null || item.Post is Event { ScheduleWeek: not null } || !await CanManageAsync(item.Subject))
             return NotFound();
 
         var zone = item.Classroom.TimeZoneId;
@@ -107,7 +108,7 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
 
         await using var transaction = await access.LockAsync(classId.Value);
         var item = await feed.ForUser(UserId).SingleOrDefaultAsync(row => row.Post.PostID == id);
-        if (item is null || !await CanManageAsync(item.Subject))
+        if (item is null || item.Post is Event { ScheduleWeek: not null } || !await CanManageAsync(item.Subject))
             return NotFound();
 
         input.Kind = item.Post.Kind;
@@ -134,7 +135,7 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
 
         await using var transaction = await access.LockAsync(classId.Value);
         var item = await feed.ForUser(UserId).SingleOrDefaultAsync(row => row.Post.PostID == id);
-        if (item is null || !await CanManageAsync(item.Subject))
+        if (item is null || item.Post is Event { ScheduleWeek: not null } || !await CanManageAsync(item.Subject))
             return NotFound();
 
         item.Post.RemovedAt = clock.GetUtcNow().UtcDateTime;
@@ -144,8 +145,21 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
         return RedirectToAction("Details", "Classrooms", new { id = classId, subjectId = item.Subject.SubjectID });
     }
 
-    public async Task<IActionResult> Archive() => View(await feed.ForUser(UserId)
-        .Where(item => item.ArchivedAt != null).OrderBy(item => item.ArchivedAt).ThenBy(item => item.Post.PostID).ToListAsync());
+    public async Task<IActionResult> Archive()
+    {
+        ViewData["AutoArchive"] = await db.Users.Where(u => u.Id == UserId).Select(u => u.AutoArchive).SingleAsync();
+        return View(await feed.ForUser(UserId).Where(item => item.ArchivedAt != null)
+            .OrderByDescending(item => item.ArchivedAt).ThenByDescending(item => item.Post.PostID).ToListAsync());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> AutoArchive(bool enabled)
+    {
+        await db.Users.Where(user => user.Id == UserId).ExecuteUpdateAsync(update =>
+            update.SetProperty(user => user.AutoArchive, enabled));
+        TempData["Status"] = enabled ? "Automatic archiving is on." : "Automatic archiving is off.";
+        return RedirectToAction(nameof(Archive));
+    }
 
     [HttpPost]
     public async Task<IActionResult> SetArchive(int id, bool archive, string? returnUrl)
@@ -158,19 +172,28 @@ public class PostsController(ApplicationDbContext db, ClassroomAccess access, Cl
             return NotFound();
 
         await using var transaction = await access.LockAsync(classId.Value);
-        if (!await feed.ForUser(UserId).AnyAsync(row => row.Post.PostID == id))
+        var item = await feed.ForUser(UserId).SingleOrDefaultAsync(row => row.Post.PostID == id);
+        if (item is null)
             return NotFound();
 
         var status = await db.PostStatuses.FindAsync(UserId, id);
-        if (status is null && archive)
+        if (status is null && (archive || item.ArchivedAt != null))
         {
             status = new PostStatus { UserId = UserId, PostID = id };
             db.PostStatuses.Add(status);
         }
 
-        if (status?.IsArchived != archive && status is not null)
+        if (status != null && (archive || item.ArchivedAt != null))
         {
-            status.SetArchived(archive, clock.GetUtcNow().UtcDateTime);
+            var now = clock.GetUtcNow().UtcDateTime;
+            DateTime? end = item.Post switch
+            {
+                ClassTask task => task.DueAt,
+                Event entry => entry.EndsAt,
+                Announcement news => news.UntilAt,
+                _ => null
+            };
+            status.SetArchived(archive, now, end <= now ? end : null);
             await db.SaveChangesAsync();
         }
         await transaction.CommitAsync();

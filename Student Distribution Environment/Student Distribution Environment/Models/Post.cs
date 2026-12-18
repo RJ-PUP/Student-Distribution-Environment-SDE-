@@ -33,6 +33,7 @@ public class ClassTask : Post
 
 public class Event : Post
 {
+    public DateOnly? ScheduleWeek { get; set; }
     public DateTime StartsAt { get; set; }
     public DateTime? EndsAt { get; set; }
     [Required]

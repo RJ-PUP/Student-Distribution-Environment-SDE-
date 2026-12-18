@@ -15,7 +15,14 @@
                 {
                     <span>@item.Classroom.ClassName · </span>
                 }
-                @item.Subject.SubjectName · @item.Post.Kind
+                @if (item.Post is not Event { ScheduleWeek: not null })
+                {
+                    <span>@item.Subject.SubjectName · @item.Post.Kind</span>
+                }
+                else
+                {
+                    <span>@item.Subject.SubjectCode · Class meeting</span>
+                }
             </div>
             @if (task is not null)
             {
@@ -25,6 +32,13 @@
                     {
                         <strong>· @status</strong>
                     }
+                </div>
+            }
+            @if (item.Post is Event entry)
+            {
+                <div>@ClassroomTime.Display(entry.StartsAt, zone)
+                    @if (entry.EndsAt is DateTime end) { <span> – @ClassroomTime.Local(end, zone).ToString("h:mm tt")</span> }
+                    @if (!string.IsNullOrEmpty(entry.Location)) { <span> · @entry.Location</span> }
                 </div>
             }
             @if (Model.Archived && item.ArchivedAt is DateTime archivedAt)

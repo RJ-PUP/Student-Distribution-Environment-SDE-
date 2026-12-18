@@ -9,6 +9,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Classroom> Classrooms => Set<Classroom>();
     public DbSet<ClassroomMember> ClassroomMembers => Set<ClassroomMember>();
     public DbSet<Subject> Subjects => Set<Subject>();
+    public DbSet<WeeklySchedule> Schedules => Set<WeeklySchedule>();
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<PostStatus> PostStatuses => Set<PostStatus>();
     public DbSet<MessageThread> MessageThreads => Set<MessageThread>();
@@ -36,12 +37,22 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         subjects.HasOne<Classroom>().WithMany().HasForeignKey(subject => subject.ClassID).OnDelete(DeleteBehavior.Restrict);
         subjects.HasOne<ApplicationUser>().WithMany().HasForeignKey(subject => subject.CreatorId).OnDelete(DeleteBehavior.Restrict);
 
+        builder.Entity<ApplicationUser>().Property(u => u.AutoArchive).HasDefaultValue(true).HasSentinel(true);
+        var schedules = builder.Entity<WeeklySchedule>();
+        schedules.HasIndex(s => new { s.SubjectID, s.WeekOf }).IsUnique().HasFilter(null);
+        schedules.HasOne<Subject>().WithMany().HasForeignKey(s => s.SubjectID);
+        schedules.HasMany(s => s.Meetings).WithOne().HasForeignKey("ScheduleId").IsRequired();
+        builder.Entity<Meeting>().HasIndex("ScheduleId", "Day").IsUnique();
+
         var posts = builder.Entity<Post>();
         posts.Ignore(post => post.Kind);
         posts.HasDiscriminator<string>("PostType")
             .HasValue<Announcement>("Announcement").HasValue<ClassTask>("Task").HasValue<Event>("Event");
         posts.HasOne<Subject>().WithMany().HasForeignKey(post => post.SubjectID).OnDelete(DeleteBehavior.Restrict);
         posts.HasOne<ApplicationUser>().WithMany().HasForeignKey(post => post.AuthorId).OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Event>().HasIndex(e => new { e.SubjectID, e.ScheduleWeek, e.StartsAt })
+            .IsUnique().HasFilter("[ScheduleWeek] IS NOT NULL AND [RemovedAt] IS NULL");
 
         var statuses = builder.Entity<PostStatus>();
         statuses.HasKey(status => new { status.UserId, status.PostID });

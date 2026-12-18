@@ -10,8 +10,7 @@ public class CreateClassroomForm
     [StringLength(1000), Display(Name = "Description (optional)")]
     public string? Description { get; set; }
 
-    [Required, StringLength(80), Display(Name = "Classroom timezone")]
-    public string TimeZoneId { get; set; } = Services.ClassroomTime.DefaultZone;
+    public SubjectForm? FirstSubject { get; set; }
 }
 
 public class JoinClassroomForm
