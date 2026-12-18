@@ -1,10 +1,11 @@
 @model IReadOnlyList<ClassroomRow>
-@{ ViewData["Title"] = "Classrooms"; }
+@{ ViewData["Title"] = "My Classes"; }
+<partial name="_JoinDialog" />
 
 <div class="d-flex flex-wrap gap-3 justify-content-between align-items-start mb-3">
-    <h1>Classrooms</h1>
+    <h1>My Classes</h1>
     <div class="actions">
-        <a class="btn btn-primary" asp-action="Join">Join classroom</a>
+        <a class="btn btn-primary" asp-action="Join" data-bs-toggle="modal" data-bs-target="#joinDialog">Join classroom</a>
         <a class="btn btn-outline-secondary" asp-action="Create">Create classroom</a>
     </div>
 </div>
@@ -17,19 +18,36 @@ else
     <div data-search="classList">
         <p class="mt-2" role="status" hidden>No matching classrooms found.</p>
     </div>
-    <div class="myclasses-grid" id="classList">
+    <div id="classList" class="class-directory">
         @foreach (var classroom in Model)
         {
-            <article class="myclasses-card">
-                <div class="myclasses-card-header">
-                    <h2><a asp-action="Details" asp-route-id="@classroom.Id">@classroom.Name</a></h2>
-                    <p>@classroom.Role</p>
-                </div>
+            var subjects = ((ILookup<int, Subject>)ViewData["Subjects"]!)[classroom.Id];
+            <article class="sheet class-entry">
+                <header>
+                    <div>
+                        <h2><a asp-action="Details" asp-route-id="@classroom.Id">@classroom.Name</a></h2>
+                        <span class="muted">@classroom.Role · @subjects.Count() @(subjects.Count() == 1 ? "subject" : "subjects")</span>
+                    </div>
+                    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@classroom.Id">Open class<span class="visually-hidden"> @classroom.Name</span></a>
+                </header>
                 @if (!string.IsNullOrEmpty(classroom.Description))
                 {
-                    <p class="myclasses-card-body preserve-lines">@classroom.Description</p>
+                    <p class="preserve-lines mb-0 mt-2">@classroom.Description</p>
                 }
-                <a class="btn btn-primary m-3 mt-auto" asp-action="Details" asp-route-id="@classroom.Id">View classroom →</a>
+                @if (subjects.Any())
+                {
+                    <ul class="class-subjects">
+                        @foreach (var subject in subjects)
+                        {
+                            <li>
+                                <a asp-action="Details" asp-route-id="@classroom.Id" asp-route-subjectId="@subject.SubjectID">
+                                    <span>@subject.SubjectCode</span>
+                                    <strong>@subject.SubjectName</strong>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
             </article>
         }
     </div>

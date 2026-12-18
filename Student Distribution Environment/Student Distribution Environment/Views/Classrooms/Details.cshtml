@@ -14,7 +14,7 @@
             {
                 <p class="preserve-lines mb-2">@Model.Classroom.ClassDescription</p>
             }
-            <p class="muted">@Model.Role · @Model.Classroom.TimeZoneId</p>
+            <p class="muted">@Model.Role</p>
             @if (isRepresentative)
             {
                 <div class="actions mb-3">
@@ -29,6 +29,7 @@
                 }
                 @if (ClassroomRoles.CanManageMembers(Model.Role))
                 {
+                    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@id">Edit classroom</a>
                     <a class="btn btn-outline-secondary" asp-action="Members" asp-route-id="@id">Manage members</a>
                 }
                 <a class="btn btn-outline-secondary" asp-controller="Messages" asp-action="Start" asp-route-id="@id">Ask a representative</a>
@@ -50,12 +51,10 @@
                         {
                             <li>
                                 <a asp-action="Details" asp-route-id="@id" asp-route-subjectId="@subject.SubjectID"
-                                   aria-current="@(Model.SelectedSubject?.SubjectID == subject.SubjectID ? "page" : null)">@subject.SubjectName</a>
-                                <span class="muted">(@subject.SubjectCode)</span>
-                                @if (ClassroomRoles.CanManageSubject(Model.Role, Model.UserId, subject.CreatorId))
-                                {
-                                    <a class="d-block mt-1" asp-controller="Posts" asp-action="Create" asp-route-id="@subject.SubjectID">New post<span class="visually-hidden"> in @subject.SubjectName</span></a>
-                                }
+                                   aria-current="@(Model.SelectedSubject?.SubjectID == subject.SubjectID ? "page" : null)">
+                                    <span>@subject.SubjectCode</span>
+                                    <strong>@subject.SubjectName</strong>
+                                </a>
                             </li>
                         }
                     </ul>
@@ -68,9 +67,49 @@
                 {
                     <p class="preserve-lines">@Model.SelectedSubject.SubjectDescription</p>
                 }
+                @if (Model.SelectedSubject is Subject selected)
+                {
+                    var monday = (DateOnly)ViewData["Monday"]!;
+                    var plans = (List<WeeklySchedule>)ViewData["Plans"]!;
+                    @if (ClassroomRoles.CanManageSubject(Model.Role, Model.UserId, selected.CreatorId))
+                    {
+                        <div class="actions mb-3">
+                            <a class="btn btn-primary" asp-controller="Posts" asp-action="Create" asp-route-id="@selected.SubjectID">New post</a>
+                            <a class="btn btn-outline-secondary" asp-controller="Subjects" asp-action="Edit" asp-route-id="@selected.SubjectID">Edit subject</a>
+                        </div>
+                    }
+                    @if (plans.Count > 0 || isRepresentative)
+                    {
+                        <h3>Class schedule</h3>
+                        @foreach (var week in new[] { monday, monday.AddDays(7) })
+                        {
+                            var slots = ScheduleService.ForWeek(plans, week);
+                            var period = week == monday ? "This week" : "Next week";
+                            <div class="week-summary">
+                                <div>
+                                    <strong>@period</strong> · @week.ToString("MMM d") – @week.AddDays(6).ToString("MMM d")
+                                    @if (slots.Count == 0)
+                                    {
+                                        <div class="muted">@(plans.Any(s => s.WeekOf == week) ? "No class this week" : "No regular meetings")</div>
+                                    }
+                                    @foreach (var slot in slots.OrderBy(s => ((int)s.Day + 6) % 7))
+                                    {
+                                        <div>@slot.Day · @slot.Start.ToString("h:mm tt") – @slot.End.ToString("h:mm tt") @if (slot.Room != null) { <span> · @slot.Room</span> }</div>
+                                    }
+                                </div>
+                                @if (isRepresentative)
+                                {
+                                    <a class="btn btn-outline-secondary" asp-controller="Subjects" asp-action="Week" asp-route-id="@selected.SubjectID"
+                                       asp-route-week="@week.ToString("yyyy-MM-dd")">Change<span class="visually-hidden"> @period</span></a>
+                                }
+                            </div>
+                        }
+                        <h3 class="mt-4">Posts</h3>
+                    }
+                }
                 @if (Model.Feed.Count == 0)
                 {
-                    <p class="mb-0">No posts yet.</p>
+                    <p class="mb-0">No active posts yet.</p>
                 }
                 else
                 {

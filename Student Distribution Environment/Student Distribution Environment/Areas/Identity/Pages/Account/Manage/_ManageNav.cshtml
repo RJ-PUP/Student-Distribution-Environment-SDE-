@@ -1,0 +1,12 @@
+@{
+    var pageName = ViewContext.RouteData.Values["page"]?.ToString();
+    var pages = new[] { ("Index", "Profile"), ("Email", "Email"), ("ChangePassword", "Password"), ("PersonalData", "Personal data") };
+}
+<nav class="nav nav-pills flex-column" aria-label="Account settings">
+    @foreach (var (target, title) in pages)
+    {
+        var current = pageName == "/Account/Manage/" + target;
+        <a asp-area="Identity" asp-page="@("/Account/Manage/" + target)" class="nav-link @(current ? "active" : "")"
+           aria-current="@(current ? "page" : null)">@title</a>
+    }
+</nav>

@@ -1,0 +1,9 @@
+@model SubjectForm
+<div class="field"><label asp-for="Name"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name"></span></div>
+<div class="field"><label asp-for="Code"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code"></span></div>
+<div class="field"><label asp-for="Description"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description"></span></div>
+<details class="schedule-editor mb-3" open="@(Model.Days.Any(d => d.Selected))">
+    <summary>Weekly schedule (optional)</summary>
+    <p class="muted">Choose each day the class meets. Leave all days off to stop future weekly events.</p>
+    <partial name="_Schedule" model="Model" />
+</details>

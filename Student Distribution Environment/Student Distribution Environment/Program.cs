@@ -17,7 +17,19 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddControllersWithViews(options =>
             options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
-        builder.Services.AddRazorPages();
+        builder.Services.AddRazorPages(options =>
+        {
+            // Keep sign-in challenges for accounts already enrolled, but remove setup and management.
+            options.Conventions.AddAreaFolderRouteModelConvention("Identity", "/Account/Manage", page =>
+            {
+                if (Path.GetFileName(page.ViewEnginePath) is "TwoFactorAuthentication" or "EnableAuthenticator"
+                    or "Disable2fa" or "GenerateRecoveryCodes" or "ResetAuthenticator" or "ShowRecoveryCodes")
+                    page.Selectors.Clear();
+            });
+        });
+        builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcViewOptions>(options =>
+            options.HtmlHelperOptions.CheckBoxHiddenInputRenderMode =
+                Microsoft.AspNetCore.Mvc.Rendering.CheckBoxHiddenInputRenderMode.Inline);
 
         var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ??
             throw new InvalidOperationException("The DefaultConnection connection string is missing.");
@@ -29,6 +41,8 @@ public class Program
         builder.Services.AddScoped<ClassroomFeed>();
         builder.Services.AddScoped<MessageAccess>();
         builder.Services.AddScoped<ReminderService>();
+        builder.Services.AddScoped<ScheduleService>();
+        builder.Services.AddHostedService<ScheduleWorker>();
         if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue("LocalDemo:AutomaticReminders", true)
             && IsDemoDatabase(connectionString))
         {

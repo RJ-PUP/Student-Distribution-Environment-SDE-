@@ -26,6 +26,8 @@ public class ApplicationUser : IdentityUser
     public string? Course { get; set; }
     [Display(Name = "Middle name")]
     public string? MiddleName { get; set; }
+    public bool AutoArchive { get; set; } = true;
+
     [NotMapped, Display(Name = "Full name")]
     public string FullName => string.Join(" ", new[] { FirstName, MiddleName, LastName }
         .Where(part => !string.IsNullOrWhiteSpace(part)));

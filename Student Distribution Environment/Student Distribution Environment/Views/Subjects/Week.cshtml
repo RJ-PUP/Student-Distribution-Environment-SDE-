@@ -1,0 +1,22 @@
+@model ScheduleForm
+@{
+    var subject = (Subject)ViewData["Subject"]!;
+    var week = (DateOnly)ViewData["Week"]!;
+    ViewData["Title"] = "Change one week";
+}
+<section class="sheet form-sheet">
+    <h1>@subject.SubjectName</h1>
+    <h2>@week.ToString("MMM d") – @week.AddDays(6).ToString("MMM d, yyyy")</h2>
+    <p class="muted">Only this week changes. Completed meetings stay unchanged. Future weeks keep their own schedules.</p>
+    <form asp-action="Week" asp-route-id="@subject.SubjectID" asp-route-week="@week.ToString("yyyy-MM-dd")" method="post">
+        <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+        <partial name="_Schedule" model="Model" />
+        <div class="actions mt-3">
+            <button name="mode" value="change" class="btn btn-primary">Save this week</button>
+            <button name="mode" value="skip" class="btn btn-outline-secondary" formnovalidate>Skip week</button>
+            <button name="mode" value="reset" class="btn btn-outline-secondary" formnovalidate>Use regular schedule</button>
+        </div>
+    </form>
+    <a class="d-inline-block mt-3" asp-controller="Classrooms" asp-action="Details"
+       asp-route-id="@subject.ClassID" asp-route-subjectId="@subject.SubjectID">Cancel</a>
+</section>

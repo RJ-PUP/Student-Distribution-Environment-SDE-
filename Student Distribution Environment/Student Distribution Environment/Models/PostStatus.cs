@@ -10,8 +10,11 @@ public class PostStatus
     public bool IsArchived { get; private set; }
     public DateTime? ArchivedAt { get; private set; }
 
-    public void SetArchived(bool archive, DateTime now)
+    public DateTime? RestoredForEnd { get; private set; }
+
+    public void SetArchived(bool archive, DateTime now, DateTime? expiredAt = null)
     {
+        RestoredForEnd = archive ? null : expiredAt;
         if (IsArchived == archive)
             return;
 

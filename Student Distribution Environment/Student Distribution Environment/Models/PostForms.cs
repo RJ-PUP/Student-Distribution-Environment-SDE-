@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Student_Distribution_Environment.Models;
 
-public class SubjectForm
+public class SubjectForm : ScheduleForm
 {
     [Required, StringLength(120), Display(Name = "Subject name")]
     public string Name { get; set; } = "";
