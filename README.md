@@ -58,25 +58,6 @@ dotnet run --no-launch-profile -- --sde-action=reminders
 
 Restart the app to see the results. Each task can send one **Due today** and one **Overdue** reminder per day in the classroom’s time zone. To turn off automatic checks, set `$env:LocalDemo__AutomaticReminders = "false"` before starting the app.
 
-## Tests
+## NUnit tests
 
 Open the solution in Visual Studio and use Test Explorer, or run `dotnet test "Student Distribution Environment/Student Distribution Environment.slnx"` from the repository root. The NUnit cases cover roles, deadlines, filters and personal archiving.
-
-For the HTTP tests, repeat setup with a fresh name such as `SDE_Test_Workflows` in place of `SDE_DataBase`. Use the same test connection string for migrations, the app and the reminder command.
-
-With the app running, open a second terminal at the repository root. Use a test database since these scripts create accounts and classrooms.
-
-```powershell
-python tests/accounts.py http://localhost:5268
-python tests/classrooms.py http://localhost:5268
-python tests/posts.py http://localhost:5268
-python tests/messages.py http://localhost:5268
-```
-
-For the reminder test, use a disposable database. The test changes the time used for each check and can create reminders for every class in that database. In the second terminal, use the same connection string as the running app.
-
-```powershell
-$env:ASPNETCORE_ENVIRONMENT = "Development"
-$env:ConnectionStrings__DefaultConnection = Read-Host "Test connection string" -MaskInput
-python tests/reminders.py http://localhost:5268
-```
