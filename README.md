@@ -1,12 +1,37 @@
 # Student Distribution Environment
 
-SDE is our classroom app for COMP 019. Students join with a code and see tasks, announcements and events from their classes on Home.
+Students use SDE to find deadlines across classes, read announcements and ask a class representative a question. Representatives publish tasks, announcements and events under a subject.
+
+We built SDE for COMP 019 with ASP.NET Core MVC, Razor, Bootstrap 5, Entity Framework Core and SQL Server.
+
+[Run locally](#local-setup) · [Try the interface](#try-the-interface) · [Team workflow](#team-workflow) · [Run tests](#nunit-tests)
+
+## Team workflow
+
+We use `main` for reviewed work. Each collaborator develops on a separate branch. When a feature is ready, the author asks a teammate to test it. We merge approved changes into `main` through a pull request.
+
+| Branch | Work | Review |
+| --- | --- | --- |
+| `frontend-razor` | Sign-in, registration and the first dashboard views | [Pull request #2][pr2] |
+| `Gilbert` and `irvin` | Classroom and message views, account access and classroom rules | [Combined changes][classrooms] |
+| `frontend-update` and `Raphael` | Responsive navigation, task filters and the SQL Server migration | [Integration on `integrate-sql-frontend`][pr3] |
+
+[pr2]: https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-/pull/2
+[classrooms]: https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-/commit/478c16d
+[pr3]: https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-/pull/3
 
 ## Local setup
 
 Install the .NET 10 SDK and SQL Server Express LocalDB on Windows. Each computer has its own database. The Development configuration uses Windows authentication on `(localdb)\MSSQLLocalDB` and the database `SDE_DataBase`. SQL Server Management Studio (SSMS) is optional for inspecting the tables.
 
-From the repository root, open PowerShell and run the following against a fresh database. Keep the same window open for both commands.
+To review [pull request #3][pr3] before it is merged, open PowerShell in a new project folder and run these commands. If you already have the right branch checked out, skip this step.
+
+```powershell
+git clone --branch integrate-sql-frontend https://github.com/RJ-PUP/Student-Distribution-Environment-SDE-.git SDE
+Set-Location SDE
+```
+
+From the repository root, run the following in one PowerShell window against a fresh database. If you used the earlier SQL Server version, [check the database name first](#if-you-ran-the-earlier-sql-server-version).
 
 ```powershell
 Set-Location "Student Distribution Environment/Student Distribution Environment"
@@ -28,25 +53,36 @@ For a different local SQL Server instance, replace the server name in the enviro
 
 For local password resets, set `LocalDemo__ResetInbox` to the full path of a private folder outside the project before starting the app. Reset links go to that folder.
 
-## Classrooms
+## Try the interface
+
+Use one running app for both accounts. On a wide screen, use the sidebar. On a phone, open the menu next to **SDE**. The [shared layout][layout] uses Bootstrap’s collapsible navigation and the [dashboard styles][css] arrange the shortcuts in two columns on small phones.
+
+### Classrooms
 
 1. Open **My Classes**, select **Create classroom** and copy the join code.
 2. Sign in with a second account in a private window. Go to **My Classes** and select **Join classroom**. Paste the code exactly as shown.
 3. In the first window, open **Manage members**. The second account should appear as a student.
 
-## Class posts
+### Class posts
 
 Open a classroom, choose **Add subject**, then select **New post** under the subject. Owners and admins can post in any subject. Beadles can post in subjects they created.
 
-The dashboard lists tasks by deadline. **Archive** hides a post for you. Your classmates can still see it. To bring it back, open **Archive** and select **Restore**.
+Create a **Task** with a deadline tomorrow. In the student window, open **My Tasks** and choose **Upcoming**. Select the task title to read the instructions.
 
-## Messages
+![A student’s Upcoming filter shows one task, its class, the deadline in Manila time and an Archive button.](docs/my-tasks.png)
+
+On the task details page, select **Archive for me**. The task disappears from that student’s list and remains visible to the owner. In the student window, open **Archive** and select **Restore** to bring it back.
+
+[layout]: Student%20Distribution%20Environment/Student%20Distribution%20Environment/Views/Shared/_Layout.cshtml
+[css]: Student%20Distribution%20Environment/Student%20Distribution%20Environment/wwwroot/css/site.css
+
+### Messages
 
 Open a classroom and choose **Ask a representative**. If you send an anonymous question, the representative won’t see your name. The app keeps your account ID so you can read replies in **Messages**.
 
 In **Notifications**, you can open announcements, questions and replies or mark them as read.
 
-## Task reminders
+### Task reminders
 
 While the local app is running, it checks for tasks due today or overdue every five minutes. Open **Notifications** to see them. Archiving a task stops your reminders for it.
 
