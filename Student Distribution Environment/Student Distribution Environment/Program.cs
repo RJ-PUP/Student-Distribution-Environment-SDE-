@@ -18,10 +18,11 @@ public class Program
             options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
         builder.Services.AddRazorPages(options =>
         {
-            // Keep sign-in challenges for accounts already enrolled, but remove setup and management.
+            // Identity supplies these pages even when there is no local Razor file.
             options.Conventions.AddAreaFolderRouteModelConvention("Identity", "/Account/Manage", page =>
             {
-                if (Path.GetFileName(page.ViewEnginePath) is "TwoFactorAuthentication" or "EnableAuthenticator"
+                if (Path.GetFileName(page.ViewEnginePath) is "PersonalData" or "DownloadPersonalData" or "DeletePersonalData"
+                    or "TwoFactorAuthentication" or "EnableAuthenticator"
                     or "Disable2fa" or "GenerateRecoveryCodes" or "ResetAuthenticator" or "ShowRecoveryCodes")
                     page.Selectors.Clear();
             });

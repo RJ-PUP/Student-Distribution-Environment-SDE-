@@ -1,6 +1,6 @@
 @{
     var pageName = ViewContext.RouteData.Values["page"]?.ToString();
-    var pages = new[] { ("Index", "Profile"), ("Email", "Email"), ("ChangePassword", "Password"), ("PersonalData", "Personal data") };
+    var pages = new[] { ("Index", "Profile"), ("Email", "Email"), ("ChangePassword", "Password") };
 }
 <nav class="nav nav-pills flex-column" aria-label="Account settings">
     @foreach (var (target, title) in pages)
