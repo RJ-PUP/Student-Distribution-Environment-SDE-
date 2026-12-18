@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using Student_Distribution_Environment.Data;
 using Student_Distribution_Environment.Models;
 
@@ -45,7 +45,7 @@ public class ClassroomAccess(ApplicationDbContext db)
         var transaction = await db.Database.BeginTransactionAsync();
         try
         {
-            await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM "Classrooms" WHERE "ClassID" = {classId} FOR UPDATE""");
+            await db.Database.ExecuteSqlInterpolatedAsync($"""SELECT 1 FROM [Classrooms] WITH (UPDLOCK, HOLDLOCK) WHERE [ClassID] = {classId}""");
             return transaction;
         }
         catch
@@ -56,6 +56,7 @@ public class ClassroomAccess(ApplicationDbContext db)
     }
 
     public static bool ViolatesUniqueIndex(DbUpdateException error, string indexName) =>
-        error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } postgres
-        && postgres.ConstraintName == indexName;
+        error.GetBaseException() is SqlException sql
+        && (sql.Number is 2601 or 2627)
+        && sql.Message.Contains(indexName, StringComparison.Ordinal);
 }

@@ -62,7 +62,10 @@ public class ClassroomsController(ApplicationDbContext db, ClassroomAccess acces
         if (!ModelState.IsValid)
             return View(input);
 
-        var id = await db.Classrooms.Where(c => c.JoinCode == input.Code.Trim() && c.DeletedAt == null)
+        // Join codes must match exactly even on case-insensitive SQL Server instances.
+        var code = input.Code.Trim();
+        var id = await db.Classrooms.Where(c => c.DeletedAt == null &&
+            EF.Functions.Collate(c.JoinCode, "Latin1_General_100_BIN2") == code)
             .Select(c => (int?)c.ClassID).SingleOrDefaultAsync();
         if (id is null)
             return InvalidCode(input);

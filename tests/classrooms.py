@@ -51,6 +51,8 @@ def check_classrooms(origin):
 
     student.get(room, 302)
     student.post(join, {"Code": "no-such-code"}, 200)
+    if code.swapcase() != code:
+        student.post(join, {"Code": code.swapcase()}, 200)
     excludes(student.get("/Classrooms"), form["Name"])
     for person in (admin, student):
         assert person.post(join, {"Code": f" {code} "})[1] == room

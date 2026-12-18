@@ -4,33 +4,35 @@ SDE is our classroom app for COMP 019. Students join with a code and see tasks, 
 
 ## Local setup
 
-Install the .NET 10 SDK and PostgreSQL. Create a database named `sde_unofficial` on `localhost`. Your PostgreSQL account needs permission to create tables in it.
+Install the .NET 10 SDK and SQL Server Express LocalDB on Windows. Each computer has its own database. The Development configuration uses Windows authentication on `(localdb)\MSSQLLocalDB` and the database `SDE_DataBase`. SQL Server Management Studio (SSMS) is optional for inspecting the tables.
 
-Open PowerShell 7 in the repository root and run these commands. Paste your PostgreSQL connection string when prompted.
+From the repository root, open PowerShell and run the following against a fresh database. If a previous version already uses that name, back it up and choose a new test name before migrating.
 
 ```powershell
 Set-Location "Student Distribution Environment/Student Distribution Environment"
 $env:ASPNETCORE_ENVIRONMENT = "Development"
-$env:ConnectionStrings__DefaultConnection = Read-Host "Connection string" -MaskInput
+$env:ConnectionStrings__DefaultConnection = "Server=(localdb)\MSSQLLocalDB;Database=SDE_DataBase;Trusted_Connection=True;TrustServerCertificate=True"
 dotnet run --no-launch-profile -- --sde-action=migrate
 dotnet run --launch-profile http
 ```
 
 Open [localhost:5268](http://localhost:5268), create an account and sign in with your email.
 
+For a different local SQL Server instance, replace the server name in the environment variable, for example with `.\SQLEXPRESS`. The migration command and reminder worker require Development, a local instance and a database named `SDE_DataBase` or starting with `SDE_Test_`. To use a shared server, supply a private connection string through configuration and provision its schema separately. Never commit credentials.
+
 For local password resets, set `LocalDemo__ResetInbox` to the full path of a private folder outside the project before starting the app. Reset links go to that folder.
 
 ## Classrooms
 
-1. Open **Classrooms**, select **Create classroom** and copy the join code.
-2. Sign in with a second account in a private window. Go to **Classrooms** and select **Join classroom**. Paste the code exactly as shown.
+1. Open **My Classes**, select **Create classroom** and copy the join code.
+2. Sign in with a second account in a private window. Go to **My Classes** and select **Join classroom**. Paste the code exactly as shown.
 3. In the first window, open **Manage members**. The second account should appear as a student.
 
 ## Class posts
 
 Open a classroom, choose **Add subject**, then select **New post** under the subject. Owners and admins can post in any subject. Beadles can post in subjects they created.
 
-Home lists tasks by deadline. **Archive** hides a post for you. Your classmates can still see it. To bring it back, open **Archive** and select **Restore**.
+The dashboard lists tasks by deadline. **Archive** hides a post for you. Your classmates can still see it. To bring it back, open **Archive** and select **Restore**.
 
 ## Messages
 
@@ -51,6 +53,10 @@ dotnet run --no-launch-profile -- --sde-action=reminders
 Restart the app to see the results. Each task can send one **Due today** and one **Overdue** reminder per day in the classroom’s time zone. To turn off automatic checks, set `$env:LocalDemo__AutomaticReminders = "false"` before starting the app.
 
 ## Tests
+
+Open the solution in Visual Studio and use Test Explorer, or run `dotnet test "Student Distribution Environment/Student Distribution Environment.slnx"` from the repository root. The NUnit cases cover roles, deadlines, filters and personal archiving.
+
+For the HTTP tests, repeat setup with a fresh name such as `SDE_Test_Workflows` in place of `SDE_DataBase`. Use the same test connection string for migrations, the app and the reminder command.
 
 With the app running, open a second terminal at the repository root. Use a test database since these scripts create accounts and classrooms.
 
