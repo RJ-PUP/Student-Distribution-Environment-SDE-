@@ -12,8 +12,8 @@ using Student_Distribution_Environment.Data;
 namespace Student_Distribution_Environment.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261218233402_ClassOptions")]
-    partial class ClassOptions
+    [Migration("20261219040658_InitialCreation")]
+    partial class InitialCreation
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

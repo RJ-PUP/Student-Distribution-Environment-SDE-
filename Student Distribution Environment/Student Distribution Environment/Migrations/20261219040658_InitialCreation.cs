@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Student_Distribution_Environment.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialSqlServer : Migration
+    public partial class InitialCreation : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -21,6 +21,7 @@ namespace Student_Distribution_Environment.Migrations
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Course = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     MiddleName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AutoArchive = table.Column<bool>(type: "bit", nullable: false, defaultValue: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -198,6 +199,7 @@ namespace Student_Distribution_Environment.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Subjects", x => x.SubjectID);
+                    table.UniqueConstraint("AK_Subjects_ClassID_SubjectID", x => new { x.ClassID, x.SubjectID });
                     table.ForeignKey(
                         name: "FK_Subjects_AspNetUsers_CreatorId",
                         column: x => x.CreatorId,
@@ -250,6 +252,7 @@ namespace Student_Distribution_Environment.Migrations
                     PostType = table.Column<string>(type: "nvarchar(13)", maxLength: 13, nullable: false),
                     UntilAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DueAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ScheduleWeek = table.Column<DateOnly>(type: "date", nullable: true),
                     StartsAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndsAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Location = table.Column<string>(type: "nvarchar(max)", nullable: true)
@@ -272,47 +275,47 @@ namespace Student_Distribution_Environment.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Notifications",
+                name: "Schedules",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "bigint", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    RecipientId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ClassId = table.Column<int>(type: "int", nullable: false),
-                    PostId = table.Column<int>(type: "int", nullable: true),
-                    ThreadId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    Summary = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ReadAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    ReminderSlot = table.Column<DateOnly>(type: "date", nullable: true)
+                    SubjectID = table.Column<int>(type: "int", nullable: false),
+                    WeekOf = table.Column<DateOnly>(type: "date", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Notifications", x => x.Id);
-                    table.CheckConstraint("CK_Notifications_Destination", " (([PostId] IS NULL AND [ThreadId] IS NOT NULL) OR ([PostId] IS NOT NULL AND [ThreadId] IS NULL)) AND ([ReminderSlot] IS NULL OR [PostId] IS NOT NULL) ");
+                    table.PrimaryKey("PK_Schedules", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Notifications_AspNetUsers_RecipientId",
-                        column: x => x.RecipientId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        name: "FK_Schedules_Subjects_SubjectID",
+                        column: x => x.SubjectID,
+                        principalTable: "Subjects",
+                        principalColumn: "SubjectID",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "SubjectEnrollments",
+                columns: table => new
+                {
+                    UserID = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    ClassID = table.Column<int>(type: "int", nullable: false),
+                    SubjectID = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SubjectEnrollments", x => new { x.UserID, x.ClassID, x.SubjectID });
                     table.ForeignKey(
-                        name: "FK_Notifications_Classrooms_ClassId",
-                        column: x => x.ClassId,
-                        principalTable: "Classrooms",
-                        principalColumn: "ClassID",
-                        onDelete: ReferentialAction.Restrict);
+                        name: "FK_SubjectEnrollments_ClassroomMembers_UserID_ClassID",
+                        columns: x => new { x.UserID, x.ClassID },
+                        principalTable: "ClassroomMembers",
+                        principalColumns: new[] { "UserID", "ClassID" },
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Notifications_MessageThreads_ThreadId",
-                        column: x => x.ThreadId,
-                        principalTable: "MessageThreads",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Notifications_Posts_PostId",
-                        column: x => x.PostId,
-                        principalTable: "Posts",
-                        principalColumn: "PostID",
+                        name: "FK_SubjectEnrollments_Subjects_ClassID_SubjectID",
+                        columns: x => new { x.ClassID, x.SubjectID },
+                        principalTable: "Subjects",
+                        principalColumns: new[] { "ClassID", "SubjectID" },
                         onDelete: ReferentialAction.Restrict);
                 });
 
@@ -323,7 +326,8 @@ namespace Student_Distribution_Environment.Migrations
                     UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     PostID = table.Column<int>(type: "int", nullable: false),
                     IsArchived = table.Column<bool>(type: "bit", nullable: false),
-                    ArchivedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    ArchivedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    RestoredForEnd = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -341,6 +345,29 @@ namespace Student_Distribution_Environment.Migrations
                         principalTable: "Posts",
                         principalColumn: "PostID",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Meeting",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Day = table.Column<int>(type: "int", nullable: false),
+                    Start = table.Column<TimeOnly>(type: "time", nullable: false),
+                    End = table.Column<TimeOnly>(type: "time", nullable: false),
+                    Room = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    ScheduleId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Meeting", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Meeting_Schedules_ScheduleId",
+                        column: x => x.ScheduleId,
+                        principalTable: "Schedules",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
@@ -384,6 +411,12 @@ namespace Student_Distribution_Environment.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Meeting_ScheduleId_Day",
+                table: "Meeting",
+                columns: new[] { "ScheduleId", "Day" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Messages_ThreadId",
                 table: "Messages",
                 column: "ThreadId");
@@ -404,28 +437,6 @@ namespace Student_Distribution_Environment.Migrations
                 column: "SenderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Notifications_ClassId",
-                table: "Notifications",
-                column: "ClassId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Notifications_PostId",
-                table: "Notifications",
-                column: "PostId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Notifications_ReminderSlot",
-                table: "Notifications",
-                columns: new[] { "RecipientId", "PostId", "Summary", "ReminderSlot" },
-                unique: true,
-                filter: " [ReminderSlot] IS NOT NULL ");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Notifications_ThreadId",
-                table: "Notifications",
-                column: "ThreadId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_Posts_AuthorId",
                 table: "Posts",
                 column: "AuthorId");
@@ -436,14 +447,27 @@ namespace Student_Distribution_Environment.Migrations
                 column: "SubjectID");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Posts_SubjectID_ScheduleWeek_StartsAt",
+                table: "Posts",
+                columns: new[] { "SubjectID", "ScheduleWeek", "StartsAt" },
+                unique: true,
+                filter: "[ScheduleWeek] IS NOT NULL AND [RemovedAt] IS NULL");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_PostStatuses_PostID",
                 table: "PostStatuses",
                 column: "PostID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Subjects_ClassID",
-                table: "Subjects",
-                column: "ClassID");
+                name: "IX_Schedules_SubjectID_WeekOf",
+                table: "Schedules",
+                columns: new[] { "SubjectID", "WeekOf" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SubjectEnrollments_ClassID_SubjectID",
+                table: "SubjectEnrollments",
+                columns: new[] { "ClassID", "SubjectID" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Subjects_CreatorId",
@@ -464,22 +488,28 @@ namespace Student_Distribution_Environment.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "ClassroomMembers");
+                name: "Meeting");
 
             migrationBuilder.DropTable(
                 name: "Messages");
 
             migrationBuilder.DropTable(
-                name: "Notifications");
+                name: "PostStatuses");
 
             migrationBuilder.DropTable(
-                name: "PostStatuses");
+                name: "SubjectEnrollments");
+
+            migrationBuilder.DropTable(
+                name: "Schedules");
 
             migrationBuilder.DropTable(
                 name: "MessageThreads");
 
             migrationBuilder.DropTable(
                 name: "Posts");
+
+            migrationBuilder.DropTable(
+                name: "ClassroomMembers");
 
             migrationBuilder.DropTable(
                 name: "Subjects");
